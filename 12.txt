@@ -1,17 +1,13 @@
-You're right, sorry. SSH isn't set up yet, so it all comes from GitHub. In the Tufin branch:
+From the folder where you saved the script:
 
-In the SecureAPP_DNS_AMPS_Tenable/ folder:
+py infoblox_network_export.py --check --source "$env:USERPROFILE\Downloads\InfobloxCSVs" --max-age 200
 
-ServiceNowAPI.py
-ServiceNowAPIupdate.py
-LastDesignValidationCheck.py and LastDesignValidationCheck2.py
-ValidationClose.py and ValidationClose2.py
+It should list the 3 CSVs with row counts, show the Infoblox reachability lines, build the zip and say "Dry run complete - nothing sent." It may say "exit 1" if anything was flagged; that's fine for a check run.
 
-In the other/ folder:
+If it looks right, send yourself the test email:
 
-ServiceNowCloseCancelAPI.py
-ServiceNowCloseCancel.sh
+py infoblox_network_export.py --test --source "$env:USERPROFILE\Downloads\InfobloxCSVs" --max-age 200
 
-Also handy: the crontab file and Tufin_Workflow_Directories_files_list.txt, which sit near the top of the Tufin branch.
+You should get an email with the zip attached and a summary of the three files.
 
-Hybrid_automation_ServiceNow.py isn't in GitHub. We'll get that one once you have server access.
+If it says the files are missing, check the folder name in File Explorer. It was Downloads\InfobloxCSVs in your screenshot.
