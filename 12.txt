@@ -1,7 +1,1 @@
-Hi Evan, I'm working on automating the weekly Infoblox export. I just forwarded you a test email: it has the full UDN, ODN and ADMS network exports (every field, including the EA- attributes) zipped as one attachment.
-
-A few quick questions so I can set it up:
-
-Does that have everything you need?
-Who should receive it: just you, or a DL?
-What day and time each week works best?
+Hey Shahul, quick question on the B2B ASA firewalls (v50vpnapl002 and v51vpnapl002). We have them in FireMon now and I'm checking the hit counts, but only a small number of the policies are showing hits. Jonathan mentioned you might know more about how those policies are managed. Do you know who owns them, and would it be normal for most of the rules to see little or no traffic? Just want to make sure it's expected before we read too much into it.
