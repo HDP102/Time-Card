@@ -1,13 +1,7 @@
-From the folder where you saved the script:
+Hi Evan, I'm working on automating the weekly Infoblox export. I just forwarded you a test email: it has the full UDN, ODN and ADMS network exports (every field, including the EA- attributes) zipped as one attachment.
 
-py infoblox_network_export.py --check --source "$env:USERPROFILE\Downloads\InfobloxCSVs" --max-age 200
+A few quick questions so I can set it up:
 
-It should list the 3 CSVs with row counts, show the Infoblox reachability lines, build the zip and say "Dry run complete - nothing sent." It may say "exit 1" if anything was flagged; that's fine for a check run.
-
-If it looks right, send yourself the test email:
-
-py infoblox_network_export.py --test --source "$env:USERPROFILE\Downloads\InfobloxCSVs" --max-age 200
-
-You should get an email with the zip attached and a summary of the three files.
-
-If it says the files are missing, check the folder name in File Explorer. It was Downloads\InfobloxCSVs in your screenshot.
+Does that have everything you need?
+Who should receive it: just you, or a DL?
+What day and time each week works best?
