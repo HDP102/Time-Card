@@ -14,8 +14,8 @@ Modes (one run = one action; schedule "--send" with cron when ready)
                                            login), builds the zip locally. Sends nothing.
   py infoblox_network_export.py --test     ONE-TIME TEST: same checks, then emails the zip to
                                            TEST_RECIPIENTS only (you).
-  py infoblox_network_export.py --send     LIVE: emails the zip to RECIPIENTS (Evan). Refuses while
-                                           RECIPIENTS still says TBD. If a file is missing or stale it
+  py infoblox_network_export.py --send     LIVE: emails the zip to RECIPIENTS (tenableadmins@pge.com).
+                                           Refuses if RECIPIENTS is empty/TBD. If a file is missing or stale it
                                            does NOT send to RECIPIENTS - it alerts TEST_RECIPIENTS.
 
   --source <folder>   read the CSVs from another folder, e.g. on your laptop:
@@ -24,8 +24,8 @@ Modes (one run = one action; schedule "--send" with cron when ready)
 
 Exit code 0 = OK, 1 = something failed (useful for cron / monitoring).
 Setup: nothing to install - standard library only. Runs on Python 3.6+ (Tufin server is 3.6).
-Cron (later, after Leonard's 18:30 job), e.g.:
-  45 19 * * * python3 /opt/PGE/scripts/Infoblox_TrustLevels/infoblox_network_export.py --send >> /opt/PGE/scripts/Infoblox_TrustLevels/infoblox_network_export.log 2>&1
+Cron (weekly, Monday 6:15 AM server time, per Evan 11/30 - uses Sunday's 18:30 export):
+  15 6 * * 1 python3 /opt/PGE/scripts/Infoblox_TrustLevels/infoblox_network_export.py --send >> /opt/PGE/scripts/Infoblox_TrustLevels/infoblox_network_export.log 2>&1
 """
 import argparse
 import os
@@ -56,7 +56,7 @@ SMTP_HOST       = "mailhost.comp.pge.com"   # same relay Leonard's server script
 SMTP_PORT       = 25
 SENDER          = "h2pr@pge.com"            # must be a real CorpID@pge.com
 TEST_RECIPIENTS = ["h2pr@pge.com"]
-RECIPIENTS      = ["TBD"]                   # Evan's address / DL - fill in after Monday
+RECIPIENTS      = ["tenableadmins@pge.com"] # Evan Coakley's team (confirmed 11/30), weekly on Mondays
 CC              = []
 SUBJECT         = "Infoblox network export (UDN, ODN, ADMS) - {date}"
 # ====================================================================
