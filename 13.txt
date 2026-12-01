@@ -1,7 +1,1 @@
-Yes. For switching the firewall logs over, the only station to change is Azure-COUNTRY Financial Production Shared Services Subscription (ID 7), because that's where both hub firewalls live:
-
-Storage Accounts: prodssstgsecurity01, prodssstgsecurity02
-Alternate Subscription ID: 5aa20947-7c0d-4353-b60a-a6faf5c0dde0, or clear it
-Save, then check health in about 30 minutes
-
-The other stations (Non Prod, Production, DR, QA) are the separate NSG step. Leave them alone for now. Once the firewall switch is confirmed working, enable them one at a time with the same storage settings, starting with Non Prod.
+This adds an extra-scope rule in the A: Shared Database (PCE_Local) | E: Development ruleset permitting 10.194.97.112/28 to reach 10.17.107.101 on TCP 50110, resolving the XREF service call timeouts reported under SWAT incident INC0355218 that are blocking CommAg and Personal Lines testing. The environments are non-production, the destination and port are specific, and the source is scoped to the delegated subnet, which is appropriate for an Azure Container Apps deployment. Two items to confirm. The business justification states that eINT3, eINT4 and eINT5 are all affected, while this request covers a single source subnet and is associated with XREF INT3, so please confirm whether the other two environments source from the same subnet or require separate rules, as otherwise the incident will only be partially resolved. Please also confirm whether the DB2 connection on TCP 50110 is TLS-encrypted; this is the third request referencing that port in recent weeks, so it would be worth confirming the position with the DB2 team once and recording it rather than raising it on each request.
