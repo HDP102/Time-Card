@@ -1,1 +1,20 @@
-This adds the FQDNs sqlmi-217-intell-core-uat.privatelink.309f03c0f87d.database.windows.net and sqlmi-217-intell-core-uat.309f03c0f87d.database.windows.net to the ZPA Wildcard Application Segment, so that traffic bound for this SQL Managed Instance routes internally through the app connectors. Specifying exact hostnames rather than a wildcard keeps the entry scoped to a single managed instance, which is appropriate. Three items for the record. The business justification states only private VPN access, so please record which team or function requires this and for what purpose, as the entry grants direct database reachability from user endpoints rather than access to an application front end. Please also confirm which access policy applies to the Wildcard Application Segment and which user groups it is assigned to, since membership of that segment determines who can reach the managed instance; a dedicated segment scoped to the users who need database access would limit exposure and simplify recertification. Finally, please confirm the environment, as both hostnames are UAT instances while the associated application is listed as Azure SQL Database PROD.
+Subject:
+
+Enable Rule Hit Count on SaaS PCE (us-scp41) for FireMon integration
+
+Description:
+
+We'd like to enable Rule Hit Count on our PCE so our firewall policy management tool (FireMon) can pull rule usage through the Report API for rule cleanup.
+
+Environment: SaaS PCE us-scp41.illum.io, Org ID 4325389.
+
+What we checked via the API:
+- GET /api/v2/orgs/4325389/sec_policy/active/firewall_settings succeeds, and rule_hit_count_enabled_scopes is empty, so it is not enabled on any VENs.
+- GET /api/v2/orgs/4325389/report_templates/rule_hit_count_report returns 403 Forbidden. FireMon receives the same 403.
+
+Questions:
+1. Is Rule Hit Count available on our SaaS PCE version, and is the 403 because the rule hit count report template is disabled, or because of a role/permission issue?
+2. On SaaS, do we enable the report template ourselves (PUT /report_templates/rule_hit_count_report with {"enabled": true}), or does Illumio need to enable it on your side?
+3. What role does the API key need to enable it, and what role does the integration account need to generate and download the Rule Hit Count report?
+4. We plan to enable it on VENs for a limited label scope first. Is there any performance impact on the VENs or PCE we should plan for, and is VEN 23.2.30 or later required?
+5. Is there a way to enable or verify this in the console instead of only through the API?
