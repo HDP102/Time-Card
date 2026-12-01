@@ -4,11 +4,15 @@ escalation_notify_demo.py - DEMO copy of escalation_notify.py for Swapnil's end-
 
   Scope file : SharedData/JD4M_Rules.xlsx  (HRV export Rules tab, IT SME = JD4M; APP-3395 / APP-3412)
   Run one stage at a time (no editing needed):
-      py escalation_notify_demo.py SME
-      py escalation_notify_demo.py Lead
-      py escalation_notify_demo.py Owner
-      py escalation_notify_demo.py disable                  rehearsal: MEA call is a DRY RUN
-      py escalation_notify_demo.py disable --live-disable   real: prod MEA disables DHKG
+      py escalation_notify_demo.py Notice       NOTICE        To SME + Backup, Cc Swapnil, Nitin
+      py escalation_notify_demo.py Reminder     REMINDER      same
+      py escalation_notify_demo.py Escalation   ESCALATION    + Cc IT Lead
+      py escalation_notify_demo.py Final        FINAL NOTICE  + Cc Client Owner, IT Director; disable warning
+      py escalation_notify_demo.py disable                  DRY RUN: MEA not called for real;
+                                                            "[DRY RUN] ACCOUNT DISABLED" email still sent
+      py escalation_notify_demo.py disable --live-disable   REAL: prod MEA disables JD4M (IT SME only)
+  Old names still work: SME = Notice, Lead = Escalation, Owner = Final.
+  T1KY (IT Senior Leader) is never emailed.
   Safety: DISABLE_ONLY = ["JD4M"] - no other account can ever reach MEA from this copy.
   Output goes to escalation_output_demo/ (separate from the real runs).
 
@@ -523,11 +527,14 @@ def due_stage_index(stages):
     """Index of the latest stage due today; len(stages) = disable stage; -1 = nothing yet."""
     if FORCE_STAGE is not None:
         names = [s["name"] for s in stages]
-        if str(FORCE_STAGE).lower() == "disable":
+        alias = {"sme": "Notice", "lead": "Escalation", "owner": "Final"}
+        fs = alias.get(str(FORCE_STAGE).lower(), str(FORCE_STAGE))
+        fs = next((n for n in names if n.lower() == fs.lower()), fs)
+        if fs.lower() == "disable":
             return len(stages)
-        if str(FORCE_STAGE) not in names:
-            raise SystemExit(f"FORCE_STAGE {FORCE_STAGE!r} not in ladder {names}")
-        return names.index(str(FORCE_STAGE))
+        if fs not in names:
+            raise SystemExit(f"FORCE_STAGE {FORCE_STAGE!r} not in ladder {names} (or disable)")
+        return names.index(fs)
     start, deadline = date.fromisoformat(CAMPAIGN_START), date.fromisoformat(DEADLINE)
     if COMPRESSED:
         if TODAY < start:
