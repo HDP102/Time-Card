@@ -1,1 +1,17 @@
-Great, glad it has what you need! On EA-who: the export includes every field the ODN Infoblox has, so if it's not in the file, ODN doesn't use that field (matches what you remembered). I'll set it to go to tenableadmins@pge.com every Monday at 6:15 AM. If you ever get two copies on a Monday, let me know; Leonard may have one running to himself that we'd turn off.
+cd /opt/PGE/scripts/Infoblox_Tenable
+
+# 1. Dry run - checks the CSVs and Infoblox, builds the zip, sends nothing
+python3 ForTenable_infoblox_network_export.py --check
+
+# 2. Test - emails the zip to Hardik only
+python3 ForTenable_infoblox_network_export.py --test
+
+# 3. Look for an existing Infoblox email job from Leonard (avoid sending twice)
+crontab -l | grep -i -n "infoblox\|tenable"
+
+# 4. Back up root's crontab, then add the weekly job (Mondays 6:15 AM)
+crontab -l > /root/crontab_backup_$(date +%Y%m%d).txt
+(crontab -l; echo '15 6 * * 1 python3 /opt/PGE/scripts/Infoblox_Tenable/ForTenable_infoblox_network_export.py --send >> /opt/PGE/scripts/Infoblox_Tenable/infoblox_export.log 2>&1') | crontab -
+
+# 5. Confirm it's there
+crontab -l | tail -3
