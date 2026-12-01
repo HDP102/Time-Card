@@ -1,17 +1,13 @@
-cd /opt/PGE/scripts/Infoblox_Tenable
+Hi all, I'm rerunning the closed-loop demo now with the feedback from today's call. You should see the emails in the next few minutes.
 
-# 1. Dry run - checks the CSVs and Infoblox, builds the zip, sends nothing
-python3 ForTenable_infoblox_network_export.py --check
+What changed:
+• The sequence is now NOTICE → REMINDER → ESCALATION → FINAL NOTICE → Disable
+• Only the primary IT SME is disabled. The Backup is notified but not disabled
+• Swapnil and Nitin are CC'd on every email
+• Timothy Kidd is removed from all emails
+• Every email now has an NPS point of contact
+• New "Account Disabled" email to Swapnil, Nitin, Megan and the app owner (Eric), with the SME and Backup CC'd
 
-# 2. Test - emails the zip to Hardik only
-python3 ForTenable_infoblox_network_export.py --test
+The disable step is still a dry run, so no account will actually be disabled. The disable email is marked [DRY RUN] to make that clear.
 
-# 3. Look for an existing Infoblox email job from Leonard (avoid sending twice)
-crontab -l | grep -i -n "infoblox\|tenable"
-
-# 4. Back up root's crontab, then add the weekly job (Mondays 6:15 AM)
-crontab -l > /root/crontab_backup_$(date +%Y%m%d).txt
-(crontab -l; echo '15 6 * * 1 python3 /opt/PGE/scripts/Infoblox_Tenable/ForTenable_infoblox_network_export.py --send >> /opt/PGE/scripts/Infoblox_Tenable/infoblox_export.log 2>&1') | crontab -
-
-# 5. Confirm it's there
-crontab -l | tail -3
+Let me know if you'd like anything else adjusted.
