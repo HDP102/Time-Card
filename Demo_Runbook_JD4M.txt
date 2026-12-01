@@ -1,0 +1,133 @@
+CLOSED-LOOP RECERTIFICATION DEMO - RUNBOOK (JD4M)
+=================================================
+
+OVERVIEW
+--------
+The demo runs the closed loop end to end on JD4M's 10 real rules (APP-3395, APP-3412):
+reminder, escalation, final notice, then the IT SME account is disabled in prod by MEA.
+Each stage is triggered by hand, so weeks of escalation fit into a few minutes.
+
+  1. Reminder      - to the IT SME and IT SME Backup
+  2. Escalation    - same email, IT Lead copied
+  3. Final notice  - leadership copied, with the account-disable warning
+  4. Disable       - deadline passed: the script builds the disable list and hands it to MEA,
+                     which disables the account in SailPoint
+
+  Stage         Command                   To                                     CC
+  -----------   -----------------------   ------------------------------------   ---------------------------------
+  Reminder      SME                       Jacques Marcotte (JD4M), Wade (WJWH)   none
+  Escalation    Lead                      Jacques, Wade                          none new (Jacques is also IT Lead)
+  Final notice  Owner                     Jacques, Wade                          Eric Richardson (E1RN), Timothy Kidd (T1KY)
+  Disable       disable --live-disable    MEA (prod)                             JD4M only
+
+Hardik is Bcc'd on every email. The demo script can only ever send JD4M to MEA
+(DISABLE_ONLY), so Wade cannot be disabled by mistake.
+THE DISABLE IS REAL: Jacques loses access until MEA/TSC re-enables him.
+
+
+BEFORE THE CALL
+---------------
+Do NOT rehearse the email stages: this time they go to real people. Only the two checks
+below are safe to run beforehand.
+
+[ ] escalation_notify_demo.py (latest, reads JD4M_Rules*.xlsx) and mea_disable.py are in
+    ...\NPS-Automation\NPS-Automation\NPS-Automation\Escalation\
+[ ] JD4M_Rules.xlsx is in the SharedData\ folder next to Escalation\
+[ ] Swapnil has confirmed that Timothy Kidd may be CC'd on the final notice
+[ ] Jacques knows his account will be disabled, and someone is lined up to re-enable it right after
+[ ] Open a NEW PowerShell window in the Escalation\ folder
+[ ] Token check, which touches no accounts:
+        py mea_token_test.py --env prod
+    -> ends with "aud matches what MuleSoft checks: YES"
+[ ] Disable rehearsal, which sends no email and disables nothing:
+        py escalation_notify_demo.py disable
+    -> ends with "MEA handoff (command): command ran (exit 0)"
+[ ] Outlook open, and JD4M_Rules.xlsx open in Excel to show
+
+
+ON THE CALL
+-----------
+Run one command per step, then switch to Outlook to show the result.
+
+STEP 0: The input
+  SHOW: JD4M_Rules.xlsx
+  WHAT IT IS: 10 firewall rules on APP-3395 (Amag) and APP-3412, pulled from Tufin with
+  their owners from AMPS: IT SME, Backup, IT Lead, Client Owner, Director, Senior Leader.
+  SAY: "These are Jacques's real rules, with the owners AMPS has on record. For the demo we
+  treat all 10 as not yet recertified. In production, the recertification status comes
+  straight from Tufin."
+
+STEP 1: Reminder to the IT SME
+  RUN:  py escalation_notify_demo.py SME
+  WHAT IT DOES: reads the rule file, finds the outstanding rules and groups them by owner,
+  so each owner gets one email covering all their rules instead of one per rule. It sends
+  the first-stage reminder to the IT SME and Backup and saves a copy of the email as audit
+  evidence.
+  SHOW: the output line ending "sent=1", then the email in Outlook (rule list + Excel attachment).
+  SAY: "Stage one is a reminder to the people who own the rules day to day. One email lists
+  every rule they need to recertify, and each email is saved as evidence for audit."
+
+STEP 2: Escalation to the IT Lead
+  RUN:  py escalation_notify_demo.py Lead
+  WHAT IT DOES: checks again which rules are still outstanding and sends the escalation
+  stage: the same owners, with the IT Lead now copied. Here Jacques is also the IT Lead,
+  so no one new is added.
+  SHOW: the email: the subject now says ESCALATION.
+  SAY: "No response, so it escalates. The IT Lead is copied now. In production these stages
+  run on a schedule counting down to the deadline. Today I'm triggering each one by hand."
+
+STEP 3: Final notice to leadership
+  RUN:  py escalation_notify_demo.py Owner
+  WHAT IT DOES: sends the final notice: Client Owner, Director and Senior Leader copied
+  (Eric Richardson, Timothy Kidd), with the warning that the IT SME accounts will be
+  disabled at the deadline.
+  SHOW: the email: the CC line and the disable warning in the body.
+  SAY: "This is the final notice. Leadership is copied, and it says plainly that the SME
+  accounts get disabled if the rules aren't recertified. Only the IT SME and Backup are ever
+  disabled, never the IT Lead or leadership."
+
+STEP 4: Deadline passed, so disable
+  RUN:  py escalation_notify_demo.py disable --live-disable
+  WHAT IT DOES:
+    1. Finds the rules still not recertified after the deadline.
+    2. Builds the disable list: JD4M only, because the demo is locked to him.
+    3. Hands the list to mea_disable.py, which gets a certificate-based Entra token, calls
+       the MEA API through MuleSoft in prod, and gets back a request ID.
+    4. SailPoint does the disable.
+    Our script disables nothing itself.
+  SHOW:
+    - the output lines "Disable list: 1 account(s)" and "MEA handoff (command): command ran (exit 0)"
+    - the request ID in Escalation\mea_output\mea_requests.csv
+    - the summary email in your inbox
+  SAY: "The deadline has passed and the rules still aren't recertified. The script builds the
+  disable list and hands it to MEA. We don't disable anything ourselves: we call MEA's API
+  with a certificate-based token, and SailPoint does the disable. Five accounts or fewer are
+  processed directly. More than five creates an approval in MEA for each account. Every
+  request is logged for audit."
+
+STEP 5: Confirm
+  SHOW: MEA's confirmation email if it has arrived, or have someone check JD4M in SailPoint.
+  SAY: "That's the closed loop: notify, escalate, and disable on no response, with evidence
+  at every step. Going forward, RLM in Tufin handles the notifications and recertification,
+  and this script enforces the deadline."
+
+
+AFTER THE CALL AND IF SOMETHING FAILS
+-------------------------------------
+Right after the call, get JD4M re-enabled through MEA/TSC. Nothing else needs undoing:
+mea_disable.py still has DRY_RUN = True in the file, and only the --live flag overrode it
+for that one run. Demo output stays in Escalation\escalation_output_demo\, separate from
+real runs.
+
+  What you see                           Likely cause / what to do
+  ------------------------------------   -----------------------------------------------------------
+  "No scope files matching"              JD4M_Rules.xlsx isn't in SharedData\ next to Escalation\.
+                                         Move it and rerun the same step.
+  Warning: no certification-date column  Expected (HRV export has no column by that name), so all
+                                         10 rules count as outstanding. Ignore it.
+  An email send fails                    Mail relay or address issue. Say "In production these go to
+                                         the real owners on a schedule," then go to the next step.
+  "Entra token failed"                   Prod certificate files not found. Check
+                                         C:\Users\H2PR\certs\mea-prod\ and rerun step 4.
+  HTTP error from MEA                    Proxy or SailPoint side. Show the response in mea_output\
+                                         and note that prod validation (token, JWT policy) passed on 11/24.
