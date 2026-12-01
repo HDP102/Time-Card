@@ -102,12 +102,13 @@ LADDERS = {
          "cc": ["IT Lead", "IT Director", "Client Owner", "IT Senior Leader"], "disable_warning": True,
          "cc_manager": True},
     ],
-    "swapnil": [    # Swapnil demo: SME -> IT Lead -> Owner -> disable, day by day
-        {"name": "SME", "label": "REMINDER", "days_before": 3, "to": ["IT SME", "IT SME Backup"], "cc": []},
-        {"name": "Lead", "label": "ESCALATION", "days_before": 2, "to": ["IT SME", "IT SME Backup"], "cc": ["IT Lead"]},
-        {"name": "Owner", "label": "FINAL NOTICE", "days_before": 1, "to": ["IT SME", "IT SME Backup"],
-         "cc": ["IT Lead", "Client Owner", "IT Director", "IT Senior Leader"], "disable_warning": True,
-         "cc_manager": True},
+    "swapnil": [    # Demo: NOTICE -> REMINDER -> ESCALATION -> FINAL NOTICE -> disable
+        {"name": "Notice", "label": "NOTICE", "days_before": 4, "to": ["IT SME", "IT SME Backup"], "cc": []},
+        {"name": "Reminder", "label": "REMINDER", "days_before": 3, "to": ["IT SME", "IT SME Backup"], "cc": []},
+        {"name": "Escalation", "label": "ESCALATION", "days_before": 2, "to": ["IT SME", "IT SME Backup"],
+         "cc": ["IT Lead"]},
+        {"name": "Final", "label": "FINAL NOTICE", "days_before": 1, "to": ["IT SME", "IT SME Backup"],
+         "cc": ["IT Lead", "Client Owner", "IT Director"], "disable_warning": True, "cc_manager": True},
     ],
 }
 
@@ -154,7 +155,8 @@ AD_STATUS_FILE = "ad_status.csv"        # for AD_MODE = "file", in SharedData (o
 #   attribute) of the IT SME and IT SME Backup, since the AMPS chain may not include them.
 #   Needs AD_MODE "ldap" (or "file" with a manager column). TBD - Nitin / Megan.
 COPY_MANAGER   = False   # ── Disable list handoff to MEA (TBD - Gargi's format) ──────────────────
-DISABLE_ROLES        = ["IT SME", "IT SME Backup"]   # NEVER add IT Lead or leaders here
+SME_ROLES            = ["IT SME", "IT SME Backup"]   # AD-checked before each send
+DISABLE_ROLES        = ["IT SME"]   # only the primary SME is disabled. NEVER add leaders here
 DISABLE_LIST_COLUMNS = ["CorpID", "Name", "Role", "AD Status", "App IDs",
                         "Outstanding Rules", "Last Reminder", "Campaign"]
 DISABLE_LIST_TO      = []      # e.g. ["MEA-mailbox@pge.com"]; [] = file only, send it by hand
@@ -174,9 +176,15 @@ DISABLE_COMMAND      = ([sys.executable, str(Path(__file__).resolve().parent / "
                         + (["--live"] if "--live-disable" in sys.argv else []))
 NPS_TEAM_TO          = []      # who gets the run summary / disable list notice
 
+# Disable-stage notification ("account disabled") - NPS leadership + the app's owners.
+DISABLED_NOTICE_TO       = ["S9CH", "N6B4", "M61W"]          # Swapnil, Nitin, Megan
+DISABLED_NOTICE_TO_ROLES = ["Client Owner", "IT Director"]   # app leadership from the rule owners
+DISABLED_NOTICE_CC_ROLES = ["IT SME", "IT SME Backup", "IT Lead"]
+
 # ── Filters (apply in every mode) ──────────────────────────────────────
 ONLY_SME     = []              # only groups whose IT SME/Backup CorpID is in this list
-EXCLUDE      = []              # CorpIDs never emailed
+EXCLUDE      = ["T1KY"]        # CorpIDs never emailed (T1KY = IT Senior Leader, kept off per demo feedback)
+CC_ALWAYS    = ["S9CH", "N6B4"]  # visible CC on every notice (Swapnil, Nitin)
 
 # ── Mail ───────────────────────────────────────────────────────────────
 SENDER_EMAIL = "h2pr@pge.com"
@@ -194,9 +202,12 @@ RESPONSE_INSTRUCTIONS = (          # TBD - where owners recertify
     "list. If you need help, reply to this email or join NPS office hours."
 )
 DISABLE_WARNING_TEXT = (
-    "If these rules are not recertified by <strong>{deadline}</strong>, the IT SME and "
-    "IT SME Backup accounts listed on this request will be <strong>disabled</strong>."
+    "If these rules are not recertified by <strong>{deadline}</strong>, the IT SME's "
+    "account listed on this request will be <strong>disabled</strong>."
 )
+POINT_OF_CONTACT = ("Network Protection Services - "
+                    "<a href='mailto:cybersecuritynetworkprotectionservices@pge.com'>"
+                    "cybersecuritynetworkprotectionservices@pge.com</a>")
 SIGNATURE = "Network Protection Services<br>Pacific Gas and Electric Company"
 # ══════════════════════════════════════════════════════════════════════
 
@@ -537,6 +548,11 @@ def effective_deadline(stages):
     return date.fromisoformat(DEADLINE)
 
 
+def by_id(cid, role):
+    cid = cid.strip().upper()
+    return {"corpid": cid, "name": cid, "email": f"{cid}@pge.com", "role": role}
+
+
 def recipients(g, stage, ad):
     """(to, cc, notes). IT SME / Backup AD-checked; inactive dropped; none left -> IT Lead."""
     to, cc, notes = [], [], []
@@ -544,11 +560,11 @@ def recipients(g, stage, ad):
         p = g["roles"].get(role)
         if not p:
             continue
-        if role in DISABLE_ROLES and not ad.ok(p["corpid"]):
+        if role in SME_ROLES and not ad.ok(p["corpid"]):
             notes.append(f"{role} {p['corpid']} {ad.status(p['corpid'])} - not emailed")
             continue
         to.append(p)
-    if not [p for p in to if p["role"] in DISABLE_ROLES]:
+    if not [p for p in to if p["role"] in SME_ROLES]:
         lead = g["roles"].get("IT Lead") or g["roles"].get("IT Lead Delegate")
         if lead and lead not in to:
             to.append(lead)
@@ -563,6 +579,9 @@ def recipients(g, stage, ad):
             if m and m["corpid"] not in {x["corpid"] for x in to + cc}:
                 cc.append(m)
                 notes.append(f"manager of {p['corpid']} ({m['corpid']}) copied from AD")
+    for cid in CC_ALWAYS:
+        if cid.upper() not in {x["corpid"].upper() for x in to + cc}:
+            cc.append(by_id(cid, "NPS"))
     excl = {c.upper() for c in EXCLUDE}
     return ([p for p in to if p["corpid"] not in excl],
             [p for p in cc if p["corpid"] not in excl], notes)
@@ -611,6 +630,7 @@ def body_for(g, stage, to, cc, deadline, notes):
 for <strong>{escape(CAMPAIGN_NAME)}</strong>. All rules must be recertified by
 <strong>{deadline:%m/%d/%Y}</strong>.</p>
 {warn}<p>{RESPONSE_INSTRUCTIONS}</p>
+<p><strong>Point of contact:</strong> {POINT_OF_CONTACT}</p>
 <table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:12px'>
 <tr style='background:#003366;color:#fff'><th>Device</th><th>Rule</th><th>App ID</th><th>Last Hit</th></tr>
 {rows}</table>{more}
@@ -742,6 +762,56 @@ def mea_handoff(csv_path):
     return f"command ran (exit 0)"
 
 
+def send_disabled_notice(mailer, groups, disable_rows, deadline, handoff):
+    """'Account disabled' email to NPS leadership + app owners. Says DRY RUN when MEA wasn't live."""
+    live = "--live-disable" in sys.argv and not DRY_RUN
+    ids = {row[0] for row in disable_rows}
+    to = [by_id(c, "NPS") for c in DISABLED_NOTICE_TO]
+    cc = []
+    for g in groups.values():
+        if not {p["corpid"] for p in g["smes"]} & ids:
+            continue
+        for roles, dest in ((DISABLED_NOTICE_TO_ROLES, to), (DISABLED_NOTICE_CC_ROLES, cc)):
+            for role in roles:
+                q = g["roles"].get(role)
+                if q and q["corpid"] not in {x["corpid"] for x in to + cc}:
+                    dest.append(q)
+    excl = {c.upper() for c in EXCLUDE}
+    to = [x for x in to if x["corpid"] not in excl]
+    cc = [x for x in cc if x["corpid"] not in excl]
+    rows = "".join(f"<tr><td>{escape(r[1] or r[0])} ({r[0]})</td><td>{escape(r[2])}</td>"
+                   f"<td>{escape(r[4])}</td><td>{r[5]}</td></tr>" for r in disable_rows)
+    banner = ("" if live else
+              "<table width='100%' cellpadding='8' cellspacing='0' bgcolor='#FFF1DC' "
+              "style='border:2px solid #CC6600;margin-bottom:12px'><tr><td style='font-family:Arial,"
+              "sans-serif;font-size:13px;color:#333'><b>DRY RUN - no account was actually disabled.</b> "
+              "This is the notification that would be sent when the disable runs for real.</td></tr></table>")
+    verb = "has been disabled" if len(disable_rows) == 1 else "have been disabled"
+    html = f"""<html><body style='font-family:Arial,sans-serif;color:#333;line-height:1.45'>
+{banner}<p>Hello,</p>
+<p>The firewall rules below were not recertified by <strong>{deadline:%m/%d/%Y}</strong> for
+<strong>{escape(CAMPAIGN_NAME)}</strong>. Per the recertification process, the following IT SME
+account(s) {verb}{'' if live else ' (simulated)'}:</p>
+<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:12px'>
+<tr style='background:#003366;color:#fff'><th>Account</th><th>Role</th><th>App ID(s)</th><th>Outstanding Rules</th></tr>
+{rows}</table>
+<p>To restore access, the outstanding rules must be recertified. Please contact the point of contact below.</p>
+<p><strong>Point of contact:</strong> {POINT_OF_CONTACT}</p>
+<p>Thank you,<br>{SIGNATURE}</p>
+<p style='font-size:11px;color:#888'>Automated notice, disable stage. MEA handoff: {escape(handoff)}.</p>
+</body></html>"""
+    subject = (("[TEST] " if TEST_MODE else "") + ("" if live else "[DRY RUN] ") +
+               f"ACCOUNT DISABLED: Firewall rule recertification - {len(disable_rows)} account"
+               f"{'s' if len(disable_rows) != 1 else ''}")
+    real_to, real_cc = [x["email"] for x in to], [x["email"] for x in cc]
+    rcpt_to, rcpt_cc = ([TEST_RECIPIENT], []) if TEST_MODE else (real_to, real_cc)
+    bcc = list(TEST_COPY_TO if TEST_MODE else COPY_TO)
+    msg = make_msg(subject, html, rcpt_to, rcpt_cc)
+    eml = save_evidence(msg, "disabled_notice")
+    mailer.send(msg, rcpt_to + rcpt_cc + bcc)
+    log(f"  Disabled notice {'(dry run wording) ' if not live else ''}-> To {real_to} Cc {real_cc} ({eml.name})")
+
+
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
     stages = LADDERS[LADDER]
@@ -865,7 +935,9 @@ def run():
                                    rcpt, [], [(p.name, p.read_bytes())])
                     save_evidence(msg, "disable_list")
                     mailer.send(msg, rcpt)
-                log(f"  MEA handoff ({DISABLE_HANDOFF}): {mea_handoff(p)}")
+                handoff = mea_handoff(p)
+                log(f"  MEA handoff ({DISABLE_HANDOFF}): {handoff}")
+                send_disabled_notice(mailer, groups, disable_rows, deadline, handoff)
                 if not DRY_RUN:
                     state["__disable_list__"] = f"{p.name} at {datetime.now():%Y-%m-%d %H:%M}"
                     state_path().write_text(json.dumps(state, indent=1))
