@@ -1,13 +1,1 @@
-Hi all, I'm rerunning the closed-loop demo now with the feedback from today's call. You should see the emails in the next few minutes.
-
-What changed:
-• The sequence is now NOTICE → REMINDER → ESCALATION → FINAL NOTICE → Disable
-• Only the primary IT SME is disabled. The Backup is notified but not disabled
-• Swapnil and Nitin are CC'd on every email
-• Timothy Kidd is removed from all emails
-• Every email now has an NPS point of contact
-• New "Account Disabled" email to Swapnil, Nitin, Megan and the app owner (Eric), with the SME and Backup CC'd
-
-The disable step is still a dry run, so no account will actually be disabled. The disable email is marked [DRY RUN] to make that clear.
-
-Let me know if you'd like anything else adjusted.
+Import-Csv .\escalation_output_demo\evidence_log.csv | Where-Object run_date -eq "2026-12-01" | Select-Object timestamp, stage, to, result | Format-Table -AutoSize
