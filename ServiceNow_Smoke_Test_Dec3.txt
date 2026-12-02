@@ -1,1 +1,23 @@
-sed -n 120,142p $T/logs/output-141852_pge_automation.log | grep -vi "token\|bearer\|secret\|password"
+[root@tfntosfxioc001 ~]# sed -n 120,142p $T/logs/output-141852_pge_automation.log | grep -vi "token\|bearer\|secret\|password"
+INFO - Pre-approved project exception
+INFO - ======== list of open request data: =============
+INFO - Business Justification = New F5 Velos servers need to backup to NPS Backups servers.  These changes make it possible.
+INFO - subjectName = Tufin #141852: APP-1593-Tufin-Enable backup for new Velos F5 boxes .
+INFO - requesterLANID = VAMB
+INFO - requesterID = 450
+INFO - workflowName = Firewall Exception Request-SecureApp
+INFO - priority = Normal
+INFO - currentStage = In Progress
+INFO - prDescription = Validation Test Results
+INFO - origCreateDate = 2026-12-02T13:53:45.517-08:00
+INFO - origUpdateDate = 2026-12-02T13:53:51.296-08:00
+INFO - origCloseDate =
+INFO - =========================================
+INFO - from ServiceNow
+INFO - Function: get_sysID
+ERROR -
+ Function: get_sysID = error: bad response from getting URL (ServiceNow) ...
+ response status code = 403
+INFO - process1.returncode = 1
+ERROR - b''
+[root@tfntosfxioc001 ~]#
