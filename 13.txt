@@ -1,20 +1,5 @@
-Subject:
+Hi Sharmila, thanks for the detailed answers. Please keep the case open until the enablement for org 4325389 is complete and you've confirmed the role requirements. Once it's enabled on your side, we'll enable it on a limited VEN scope and confirm the reports work.
 
-Enable Rule Hit Count on SaaS PCE (us-scp41) for FireMon integration
+To Nithin (Teams):
 
-Description:
-
-We'd like to enable Rule Hit Count on our PCE so our firewall policy management tool (FireMon) can pull rule usage through the Report API for rule cleanup.
-
-Environment: SaaS PCE us-scp41.illum.io, Org ID 4325389.
-
-What we checked via the API:
-- GET /api/v2/orgs/4325389/sec_policy/active/firewall_settings succeeds, and rule_hit_count_enabled_scopes is empty, so it is not enabled on any VENs.
-- GET /api/v2/orgs/4325389/report_templates/rule_hit_count_report returns 403 Forbidden. FireMon receives the same 403.
-
-Questions:
-1. Is Rule Hit Count available on our SaaS PCE version, and is the 403 because the rule hit count report template is disabled, or because of a role/permission issue?
-2. On SaaS, do we enable the report template ourselves (PUT /report_templates/rule_hit_count_report with {"enabled": true}), or does Illumio need to enable it on your side?
-3. What role does the API key need to enable it, and what role does the integration account need to generate and download the Rule Hit Count report?
-4. We plan to enable it on VENs for a limited label scope first. Is there any performance impact on the VENs or PCE we should plan for, and is VEN 23.2.30 or later required?
-5. Is there a way to enable or verify this in the console instead of only through the API?
+Hey Nithin, Illumio support got back on the rule hit count (case 00058306). On SaaS, Illumio has to enable it for our org on their side first, which is why we got the 403, and they've raised that internally. After that, we enable it on the VENs through the API, limited by labels if we want. It needs VEN 23.2.30 or later, and to see rule names in the report each rule needs a Note.
