@@ -1,113 +1,48 @@
-TUFIN -> SERVICENOW PROD SMOKE TEST - THU DEC 3 (alternate day: FRI DEC 4)
-Leonard's CRQ (~4094), executed by Hardik. Window 9 AM - 4 PM. ServiceNow prod go-live is Dec 5.
-
-What we are proving: a Tufin FER ticket creates a ServiceNow prod change, each workflow step
-updates that change, and reject and close both work.
-
-Scripts dir (S):  /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
-Libraries:        /opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries
-Logs:             /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-<ticket#>_pge_automation.log
-Close/cancel job: /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
-
-=====================================================================
-TODAY (DEC 2) - PRE-CHECKS (read-only, nothing changes)
-=====================================================================
-Log in:  ssh -c aes256-gcm@openssh.com <you>@172.24.102.175     then  sudo -i
-
-1. Find every ServiceNow script and the "2" versions
-     find /opt/tufin/data/securechange/scripts/opt/PGE /opt/PGE/scripts -name "ServiceNow*" -o -name "*Validation*2.py"
-
-2. BLOCKER CHECK - which ServiceNowAPIupdate.py will the new scripts import?
-     grep -n "def execute_ServiceNow\|len(sys.argv)" <path from step 1>/ServiceNowAPIupdate.py
-   GOOD: def execute_ServiceNow(readCSVdirectory, ticketID, whichState, changeNumber, getSysID)
-         and NO "if len(sys.argv) != 5" line at the bottom.
-   BAD (this is what GitHub has): def execute_ServiceNow(whichState, changeNumber, getSysID)
-         plus "if len(sys.argv) != 5" -> the new scripts exit the moment they import it.
-   If BAD -> tell Leonard/Victor today. Do not start the CRQ with it.
-
-3. Make sure only one copy can be imported
-   The new scripts import it by name. If there is a copy in both S and Libraries, the one in S wins.
-     ls -l S/ServiceNowAPIupdate.py Libraries/ServiceNowAPIupdate.py
-
-4. ServiceNow host is prod (hostname only - do not print the secret)
-     grep -io "[a-z]*\.servicenowservices\.com" S/../readCSVfiles/Collect_Inputs_FER_system.csv
-   Expect pgenow.servicenowservices.com (not pgetest / pgedev).
-
-5. The 403 from the 11/20 test
-     grep -l "403" /opt/tufin/data/securechange/scripts/opt/PGE/logs/*.log | tail -5
-   A 403 on get_sysID = the integration account can't read the "Tufin - Standard Change" template.
-   Ask Mahesh / Ramesham (ServiceNow) to check the role. GET-only is allowed before Dec 3.
-
-6. What creates the ServiceNow change at ticket submission? (test 1 depends on this)
-     grep -rl "ServiceNowAPI" /opt/tufin/data/securechange/scripts/opt/PGE/scripts /opt/trigger-service 2>/dev/null
-   It should list the orchestrator (Hybrid_automation*.py) or a trigger script, not only the
-   ServiceNow files themselves. In GitHub the call is commented out in Hybrid_automation2.py and
-   missing from V3. If nothing calls it -> ask Leonard today; test 1 can't pass without it.
-
-7. Folder where each ticket's change # / sys_id is kept
-     ls -ld /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
-     ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList | head
-   Must exist. The lab test files in it are just leftovers from testing.
-
-8. Remedy access: you need to be in the NPS Remedy group to move/close Leonard's CRQ.
-   If you're not added by tomorrow, ask Enoch or Victor to change the CRQ status for you.
-
-9. Confirm with Leonard (text him today)
-   - WHICH ''' pair to remove in ServiceNowAPI.py. The only non-docstring pair in the GitHub copy is
-     the "FUTURE PROD" block, and removing it as-is breaks the script ("Please update in the
-     spreadsheet above." isn't code). Get the line numbers from him.
-   - Which test FER ticket to submit, and what the ServiceNow change should look like.
-   - Enoch's phone number.
-   - Failure emails are hard-coded to L6M4. You won't get them, so watch the logs instead.
-
-=====================================================================
-DEC 3 - EXECUTION
-=====================================================================
-8:45  CALL ENOCH. Give him your LAN ID and the CRQ number. Tell him you're doing it for Leonard.
-      Move the CRQ to In Progress in Remedy.
-
-9:00  BACK UP (one line, so a rollback is one line)
-      cd S
-      for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f $f.bak_20261203; done
-      crontab -l > /root/crontab.bak_20261203
-
-9:05  APPLY LEONARD'S 4 CHANGES
-      a) cp LastDesignValidationCheck2.py LastDesignValidationCheck.py
-      b) cp ValidationClose2.py ValidationClose.py
-      c) vi ServiceNowAPI.py   -> delete the ''' pair Leonard named (both lines)
-      d) crontab -e            -> remove the # from:  #40 01 * * * ... ServiceNowCloseCancel.sh
-      Syntax check (no output = good):
-      python3 -m py_compile LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py
-      crontab -l | grep ServiceNowCloseCancel      (line should no longer start with #)
-
-9:15  SMOKE TESTS - one test FER ticket each, watch the log in a second window:
-      tail -f /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-<ticket#>_pge_automation.log
-
-      | # | Do this in SecureChange              | Expect in ServiceNow prod                 |
-      |---|--------------------------------------|-------------------------------------------|
-      | 1 | Submit a test FER ticket             | New change (Tufin - Standard Change),     |
-      |   |                                      | change # in the log                       |
-      | 2 | Advance through Lead Review (Done)   | Change moves to Scheduled                 |
-      | 3 | Advance through validation/close     | Change state updates for each step        |
-      | 4 | Second ticket: REJECT it             | Its change is cancelled                   |
-      | 5 | Close the first ticket               | Its change is closed                      |
-
-      For 4 and 5 the cron job only runs at 1:40 AM, so run it by hand:
-        bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
-        cat  /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
-      In every log: grep -i "error\|403\|401\|unable\|failed" <log>   -> should be empty.
-      Screenshot each ServiceNow change state for the CRQ.
-
-PASS  All 5 work -> add the change numbers and screenshots to the CRQ, close it, and tell Enoch.
-      Delete the test changes/tickets only if Leonard/ServiceNow ask you to.
-
-FAIL  Back out (takes 1 minute):
-      cd S
-      for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f.bak_20261203 $f; done
-      crontab /root/crontab.bak_20261203
-      Tell Enoch, put the error from the log in the CRQ, and retry on Dec 4.
-
-Contacts: Enoch (Remedy/CRQ), Victor (Tufin server), Mahesh / Ramesham (ServiceNow template, OAuth,
-          403), Leonard (out - text only).
-Never paste the client secret or tokens into Teams, the CRQ, or screenshots. The scripts print the
-token in the log, so crop it out of any log screenshot.
+[h2pradmin@tfntosfxioc001 ~]$ sudo -i
+[root@tfntosfxioc001 ~]# find /opt/tufin/data/securechange/scripts/opt/PGE /opt/PGE/scripts -name "ServiceNow*" -o -name "*Validation*2.py"
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck2.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose2.py
+/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
+/opt/PGE/scripts/other/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
+/opt/PGE/scripts/other/Libraries/ServiceNowAPIupdate.py
+/opt/PGE/scripts/other/ServiceNowCloseCancelAPI.py
+/opt/PGE/scripts/other/ServiceNowCloseCancel.sh
+/opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
+[root@tfntosfxioc001 ~]# grep -n "def execute_ServiceNow\|len(sys.argv)" <path from step 1>/ServiceNowAPIupdate.py
+-bash: path: No such file or directory
+[root@tfntosfxioc001 ~]# ls -l S/ServiceNowAPIupdate.py Libraries/ServiceNowAPIupdate.py
+ls: cannot access 'S/ServiceNowAPIupdate.py': No such file or directory
+ls: cannot access 'Libraries/ServiceNowAPIupdate.py': No such file or directory
+[root@tfntosfxioc001 ~]# grep -io "[a-z]*\.servicenowservices\.com" S/../readCSVfiles/Collect_Inputs_FER_system.csv
+grep: S/../readCSVfiles/Collect_Inputs_FER_system.csv: No such file or directory
+[root@tfntosfxioc001 ~]# grep -l "403" /opt/tufin/data/securechange/scripts/opt/PGE/logs/*.log | tail -5
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141850_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141851_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141852_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-mulesoft-2026-11-06_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-mulesoft-2026-11-24_pge_automation.log
+[root@tfntosfxioc001 ~]# grep -rl "ServiceNowAPI" /opt/tufin/data/securechange/scripts/opt/PGE/scripts /opt/trigger-service 2>/dev/null
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/Hybrid_automation.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/Hybrid_automation_ServiceNow.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck2.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose2.py
+[root@tfntosfxioc001 ~]# ls -ld /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
+drwx--x--x 2 root root 16384 Nov 20 12:14 /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
+[root@tfntosfxioc001 ~]# ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList | head
+total 1176
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141648.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141652.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141655.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141658.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141659.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141664.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141667.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141671.txt
+-rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141607.txt
+[root@tfntosfxioc001 ~]#
