@@ -1,48 +1,17 @@
-[h2pradmin@tfntosfxioc001 ~]$ sudo -i
-[root@tfntosfxioc001 ~]# find /opt/tufin/data/securechange/scripts/opt/PGE /opt/PGE/scripts -name "ServiceNow*" -o -name "*Validation*2.py"
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck2.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose2.py
-/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
-/opt/PGE/scripts/other/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
-/opt/PGE/scripts/other/Libraries/ServiceNowAPIupdate.py
-/opt/PGE/scripts/other/ServiceNowCloseCancelAPI.py
-/opt/PGE/scripts/other/ServiceNowCloseCancel.sh
-/opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
-[root@tfntosfxioc001 ~]# grep -n "def execute_ServiceNow\|len(sys.argv)" <path from step 1>/ServiceNowAPIupdate.py
--bash: path: No such file or directory
-[root@tfntosfxioc001 ~]# ls -l S/ServiceNowAPIupdate.py Libraries/ServiceNowAPIupdate.py
-ls: cannot access 'S/ServiceNowAPIupdate.py': No such file or directory
-ls: cannot access 'Libraries/ServiceNowAPIupdate.py': No such file or directory
-[root@tfntosfxioc001 ~]# grep -io "[a-z]*\.servicenowservices\.com" S/../readCSVfiles/Collect_Inputs_FER_system.csv
-grep: S/../readCSVfiles/Collect_Inputs_FER_system.csv: No such file or directory
-[root@tfntosfxioc001 ~]# grep -l "403" /opt/tufin/data/securechange/scripts/opt/PGE/logs/*.log | tail -5
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141850_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141851_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141852_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-mulesoft-2026-11-06_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-mulesoft-2026-11-24_pge_automation.log
-[root@tfntosfxioc001 ~]# grep -rl "ServiceNowAPI" /opt/tufin/data/securechange/scripts/opt/PGE/scripts /opt/trigger-service 2>/dev/null
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/Hybrid_automation.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/Hybrid_automation_ServiceNow.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck2.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
-/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose2.py
-[root@tfntosfxioc001 ~]# ls -ld /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
-drwx--x--x 2 root root 16384 Nov 20 12:14 /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList
-[root@tfntosfxioc001 ~]# ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList | head
-total 1176
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141648.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141652.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141655.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141658.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141659.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141664.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141667.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141671.txt
--rw-r----- 1 root root 44 Nov 20 12:14 Ticket_ClosedCanceled_141607.txt
-[root@tfntosfxioc001 ~]#
+T=/opt/tufin/data/securechange/scripts/opt/PGE
+S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+
+# 1. Helper versions: need the 5-argument def and no sys.argv check
+grep -n "def execute_ServiceNow\|len(sys.argv)" $T/scripts/Libraries/ServiceNowAPIupdate.py /opt/PGE/scripts/other/Libraries/ServiceNowAPIupdate.py
+
+# 2. Is the ServiceNowAPI call live (no # in front)?
+grep -n "ServiceNowAPI" $S/Hybrid_automation.py $S/Hybrid_automation_ServiceNow.py
+
+# 3. ServiceNow host (prod should be pgenow)
+grep -io "[a-z]*\.servicenowservices\.com" $T/scripts/readCSVfiles/Collect_Inputs_FER_system.csv
+
+# 4. The 403s: where they come from
+grep -n "403" $T/logs/output-141852_pge_automation.log | head -5
+
+# 5. The ''' lines in ServiceNowAPI.py, for Leonard
+grep -n "'''" $S/ServiceNowAPI.py
