@@ -1,5 +1,10 @@
-Hi Sharmila, thanks for the detailed answers. Please keep the case open until the enablement for org 4325389 is complete and you've confirmed the role requirements. Once it's enabled on your side, we'll enable it on a limited VEN scope and confirm the reports work.
+# Template should no longer 403
+Invoke-RestMethod -Uri "$pce/api/v2/orgs/$org/report_templates/rule_hit_count_report" -Headers $h
 
-To Nithin (Teams):
+# What scope is active
+$fw = Invoke-RestMethod -Uri "$pce/api/v2/orgs/$org/sec_policy/active/firewall_settings" -Headers $h
+$fw.rule_hit_count_enabled_scopes | ConvertTo-Json -Depth 10
 
-Hey Nithin, Illumio support got back on the rule hit count (case 00058306). On SaaS, Illumio has to enable it for our org on their side first, which is why we got the 403, and they've raised that internally. After that, we enable it on the VENs through the API, limited by labels if we want. It needs VEN 23.2.30 or later, and to see rule names in the report each rule needs a Note.
+# Turn any label href into a readable name
+# (swap in an href from the output above)
+Invoke-RestMethod -Uri "$pce/api/v2/orgs/4325389/labels/1234" -Headers $h | Select-Object key, value
