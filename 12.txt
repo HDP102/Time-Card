@@ -1,1 +1,17 @@
-sed -n 310,326p $S/ServiceNowAPI.py
+   # Calling the timedelta() function
+    # Initializing a date and time then change the time
+    date_and_time = datetime(year, month, day, hour, minute, second)
+
+    hours_time_change = timedelta(hours=360)  # 15 SLA days
+    endDate = date_and_time + hours_time_change
+    print(endDate)
+
+    payload = { "end_date": str(endDate),
+                "short_description": "Tufin ticket # "+str(ticketID),
+                "start_date": str(startDate),
+                "description": str(summary),
+                "justification" : str(businessJustification) }
+
+    logging.info('payload = '+str(payload))
+
+    response=''
