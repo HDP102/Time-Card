@@ -1,5 +1,9 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE
-S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
-ls -l --time-style=+%H:%M $S/LastDesignValidationCheck.py $T/logs/output-141858_pge_automation.log
-grep -c "executeServiceNowToSchedule" $S/LastDesignValidationCheck.py
-grep -n "Enter Service Now" $T/logs/output-141858_pge_automation.log
+[root@tfntosfxioc001 ~]# T=/opt/tufin/data/securechange/scripts/opt/PGE
+[root@tfntosfxioc001 ~]# S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+[root@tfntosfxioc001 ~]# ls -l --time-style=+%H:%M $S/LastDesignValidationCheck.py $T/logs/output-141858_pge_automation.log
+-rw-r--r-- 1 root root 39645 11:12 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141858_pge_automation.log
+-rwxr-x--- 1 root root 16647 15:50 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py
+[root@tfntosfxioc001 ~]# grep -c "executeServiceNowToSchedule" $S/LastDesignValidationCheck.py
+0
+[root@tfntosfxioc001 ~]# grep -n "Enter Service Now" $T/logs/output-141858_pge_automation.log
+[root@tfntosfxioc001 ~]#
