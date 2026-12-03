@@ -1,10 +1,14 @@
-grep -n "get_token\|Unable to get a token\|get_sysID\|403" $T/logs/output-141854_pge_automation.log
-
-
-
-ls -l --time-style=long-iso $T/scripts/readCSVfiles/Collect_Inputs_FER_system.csv
-
-
-
-
-awk -F, '$1 ~ /serviceNowClientSecret/ {gsub(/^[ \t]+|[ \t]+$/,"",$2); printf "%s",$2}' $T/scripts/readCSVfiles/Collect_Inputs_FER_system.csv | sha256sum
+python3 - <<'EOF'
+import csv, requests, urllib3; urllib3.disable_warnings()
+c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
+h = c['serviceNowhostname']
+t = requests.post(f'https://{h}/oauth_token.do', data={'grant_type': 'client_credentials', 'username': c['serviceNowUser'],
+      'client_id': c['serviceNowClientID'], 'client_secret': c['serviceNowClientSecret']}, verify=False, timeout=60)
+print('TOKEN status:', t.status_code, '| user:', c['serviceNowUser'])
+tok = t.json().get('access_token', '')
+r = requests.get(f'https://{h}/api/now/table/std_change_record_producer',
+      params={'sysparm_query': 'name=Tufin - Standard Change^active=true', 'sysparm_fields': 'sys_id,name,active'},
+      headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/json'}, verify=False, timeout=60)
+print('TEMPLATE status:', r.status_code)
+print(r.text[:800])
+EOF
