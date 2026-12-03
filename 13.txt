@@ -1,6 +1,215 @@
-Hi Sharmila,
+[root@tfntosfxioc001 ~]# T=/opt/tufin/data/securechange/scripts/opt/PGE
+N=141858
 
-Our team would like to understand the tradeoffs before deciding on scope. Can you share the pros and cons of keeping Rule Hit Count enabled for all workloads versus limiting it to specific labels? Specifically, is there any performance or resource impact on the VENs or the PCE, any difference in data retention or report size, and anything else we should consider?
+# 1. Every log/output file for this ticket, newest first
+ls -lt --time-style=+%H:%M $T/logs/ | grep $N
 
-Hardik Patel
-Network Security - Security Control Management
+# 2. The ServiceNow part of the main log (hides token lines)
+grep -n "Function:\|change number\|CHG\|sys_id\|status code\|returncode\|ERROR" $T/logs/output-${N}_pge_automation.log | grep -vi "token\|bearer"
+
+# 3. The change number / sys_id saved for this ticket
+ls -l $T/ServiceNowList | grep $N
+cat $T/ServiceNowList/*${N}* 2>/dev/null
+
+# 4. Watch it live while they advance the ticket
+tail -f $T/logs/output-${N}_pge_automation.log[root@tfntosfxioc001 ~]# N=141858
+[root@tfntosfxioc001 ~]#
+[root@tfntosfxioc001 ~]# # 1. Every log/output file for this ticket, newest first
+[root@tfntosfxioc001 ~]# ls -lt --time-style=+%H:%M $T/logs/ | grep $N
+-rw-r--r-- 1 root root  39645 11:12 output-141858_pge_automation.log
+-rw-r--r-- 1 root root   8851 11:05 output_141858_ServiceNow_JSON_Get_result.txt
+-rw-r--r-- 1 root root   9448 11:05 output_141858_ServiceNow_JSON_Patch_result.txt
+[root@tfntosfxioc001 ~]#
+[root@tfntosfxioc001 ~]# # 2. The ServiceNow part of the main log (hides token lines)
+[root@tfntosfxioc001 ~]# grep -n "Function:\|change number\|CHG\|sys_id\|status code\|returncode\|ERROR" $T/logs/output-${N}_pge_automation.log | grep -vi "token\|bearer"
+12:INFO - Function: TufinUtilities.collectInputs
+33:INFO - Function: collectInputs
+34:INFO - Function: checkOpenRequestVerification
+36:INFO - Function: put_fieldsSecureAPP
+39:INFO - process05.returncode = 0
+46:INFO - Function: TufinUtilities.collectInputs
+47:INFO - Function: TufinUtilities.get_open_request
+82:INFO - process1.returncode = 0
+87:INFO - Function: TufinUtilities.collectInputs
+101:INFO - Function: execute_ServiceNow()
+102:INFO - Function: TufinUtilities.get_open_request
+122:INFO - Function: get_sysID
+123:ERROR -
+124: Function: get_sysID = error: bad response from getting URL (ServiceNow) ...
+125: response status code = 403
+126:INFO - process1.returncode = 1
+127:ERROR - b''
+134:INFO - Function: execute_SecureApp_validate
+135:INFO - Function: TufinUtilities.get_open_request
+141:INFO - Function: TufinUtilities.get_open_request
+145:INFO - Function: SecureApp_Validation
+146:INFO - Function: put_fieldsSecureAPP
+153:INFO - process2.returncode = 0
+160:INFO - Function: execute_Tufin_DNS_validate
+161:INFO - Function: put_initial_data
+162:INFO - Function: put_fields
+165:INFO - Function: TufinUtilities.get_DNS_hosts_networks
+166:INFO - Function: validateDNS
+167:INFO - Function: validateDNS
+168:INFO - Function: put_Passed_Test_Results
+169:INFO - Function: put_fields
+175:INFO - process3.returncode = 0
+183:INFO - Function: collect_hosts_networks
+184:INFO - Function: TufinUtilities.get_open_request
+188:INFO - Function: collectAMPS
+189:INFO - Function: checkAMPS
+191:INFO - Function: TufinUtilities.get_open_request
+198:INFO - Function: put_Passed_Test_Results
+199:INFO - Function: put_fields
+210:INFO - process4.returncode = 0
+227:INFO - Function: execute_Tufin_Tenable_validate
+228:INFO - Function: collect_hosts_networks
+231:INFO - Function: collectODNDataNetwork
+232:INFO - Function: collectSubnetsException
+233:INFO - Function: get_vulnerabilityAnalysisViaKeys
+236:INFO - Function: put_Passed_Test_Results
+241:INFO - Function: put_fields
+248:INFO - process5.returncode = 0
+254:INFO - Function: TufinUtilities.get_open_request
+274:INFO - Function: projectManagementEmail
+282:INFO - process6.returncode = 0
+299:INFO - Function: collectInputs
+300:INFO - Function: get_assignee_checkEmail
+313:INFO - Function: TufinUtilities.collectInputs
+334:INFO - Function: collectInputs
+335:INFO - Function: checkOpenRequestVerification
+337:INFO - Function: put_fieldsSecureAPP
+340:INFO - process05.returncode = 0
+347:INFO - Function: TufinUtilities.collectInputs
+348:INFO - Function: TufinUtilities.get_open_request
+383:INFO - process1.returncode = 0
+388:INFO - Function: TufinUtilities.collectInputs
+402:INFO - Function: execute_ServiceNow()
+403:INFO - Function: TufinUtilities.get_open_request
+423:INFO - Function: get_sysID
+424:INFO - Function: get_sysID: successful
+427:INFO - Function: newChange
+431:INFO - Function: get_newChangeInfo
+434:INFO - Function: patch_ChangeData
+441:ERROR - ServiceNowAPI script:   cannot create file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141858.txt
+442:INFO - process1.returncode = 1
+443:ERROR - b''
+450:INFO - Function: execute_SecureApp_validate
+451:INFO - Function: TufinUtilities.get_open_request
+457:INFO - Function: TufinUtilities.get_open_request
+461:INFO - Function: SecureApp_Validation
+462:INFO - Function: put_fieldsSecureAPP
+469:INFO - process2.returncode = 0
+476:INFO - Function: execute_Tufin_DNS_validate
+477:INFO - Function: put_initial_data
+478:INFO - Function: put_fields
+481:INFO - Function: TufinUtilities.get_DNS_hosts_networks
+482:INFO - Function: validateDNS
+483:INFO - Function: validateDNS
+484:INFO - Function: put_Passed_Test_Results
+485:INFO - Function: put_fields
+491:INFO - process3.returncode = 0
+499:INFO - Function: collect_hosts_networks
+500:INFO - Function: TufinUtilities.get_open_request
+504:INFO - Function: collectAMPS
+505:INFO - Function: checkAMPS
+507:INFO - Function: TufinUtilities.get_open_request
+514:INFO - Function: put_Passed_Test_Results
+515:INFO - Function: put_fields
+526:INFO - process4.returncode = 0
+543:INFO - Function: execute_Tufin_Tenable_validate
+544:INFO - Function: collect_hosts_networks
+547:INFO - Function: collectODNDataNetwork
+548:INFO - Function: collectSubnetsException
+549:INFO - Function: get_vulnerabilityAnalysisViaKeys
+552:INFO - Function: put_Passed_Test_Results
+557:INFO - Function: put_fields
+564:INFO - process5.returncode = 0
+570:INFO - Function: TufinUtilities.get_open_request
+590:INFO - Function: projectManagementEmail
+598:INFO - process6.returncode = 0
+615:INFO - Function: collectInputs
+616:INFO - Function: get_assignee_checkEmail
+629:INFO - Function: TufinUtilities.collectInputs
+650:INFO - Function: collectInputs
+651:INFO - Function: checkOpenRequestVerification
+653:INFO - Function: put_fieldsSecureAPP
+656:INFO - process05.returncode = 0
+663:INFO - Function: TufinUtilities.collectInputs
+664:INFO - Function: TufinUtilities.get_open_request
+699:INFO - process1.returncode = 0
+704:INFO - Function: TufinUtilities.collectInputs
+718:INFO - Function: execute_ServiceNow()
+719:INFO - Function: TufinUtilities.get_open_request
+739:INFO - Function: get_sysID
+740:INFO - Function: get_sysID: successful
+743:INFO - Function: newChange
+746:INFO - changeIDvalue = CHG0030030
+747:INFO - Function: get_newChangeInfo
+750:INFO - Function: patch_ChangeData
+757:INFO - ChangeValue = CHG0030030
+763:INFO - process1.returncode = 0
+769:INFO - Function: execute_SecureApp_validate
+770:INFO - Function: TufinUtilities.get_open_request
+776:INFO - Function: TufinUtilities.get_open_request
+780:INFO - Function: SecureApp_Validation
+781:INFO - Function: put_fieldsSecureAPP
+788:INFO - process2.returncode = 0
+795:INFO - Function: execute_Tufin_DNS_validate
+796:INFO - Function: put_initial_data
+797:INFO - Function: put_fields
+800:INFO - Function: TufinUtilities.get_DNS_hosts_networks
+801:INFO - Function: validateDNS
+802:INFO - Function: validateDNS
+803:INFO - Function: put_Passed_Test_Results
+804:INFO - Function: put_fields
+810:INFO - process3.returncode = 0
+818:INFO - Function: collect_hosts_networks
+819:INFO - Function: TufinUtilities.get_open_request
+823:INFO - Function: collectAMPS
+824:INFO - Function: checkAMPS
+826:INFO - Function: TufinUtilities.get_open_request
+833:INFO - Function: put_Passed_Test_Results
+834:INFO - Function: put_fields
+845:INFO - process4.returncode = 0
+862:INFO - Function: execute_Tufin_Tenable_validate
+863:INFO - Function: collect_hosts_networks
+866:INFO - Function: collectODNDataNetwork
+867:INFO - Function: collectSubnetsException
+868:INFO - Function: get_vulnerabilityAnalysisViaKeys
+871:INFO - Function: put_Passed_Test_Results
+876:INFO - Function: put_fields
+883:INFO - process5.returncode = 0
+889:INFO - Function: TufinUtilities.get_open_request
+909:INFO - Function: projectManagementEmail
+917:INFO - process6.returncode = 0
+934:INFO - Function: collectInputs
+935:INFO - Function: get_assignee_checkEmail
+951:INFO - Function: TufinUtilities.collectInputs
+952:INFO - Function: executeLeadRuleReview
+953:INFO - Function: TufinUtilities.get_open_request
+957:INFO - Function: TufinUtilities.get_open_request
+964:INFO - Function: put_fields
+983:INFO - Function: TufinUtilities.collectInputs
+984:INFO - Function: executeLastDesignValidationCheck
+985:INFO - Function: TufinUtilities.get_open_request
+991:INFO - Function: put_fields
+[root@tfntosfxioc001 ~]#
+[root@tfntosfxioc001 ~]# # 3. The change number / sys_id saved for this ticket
+[root@tfntosfxioc001 ~]# ls -l $T/ServiceNowList | grep $N
+-rw-r--r-- 1 root root 43 Dec  3 11:05 Ticket_141858.txt
+[root@tfntosfxioc001 ~]# cat $T/ServiceNowList/*${N}* 2>/dev/null
+CHG0030030
+2f1b167bcf7c5f50daf73cae6d851c69[root@tfntosfxioc001 ~]#
+[root@tfntosfxioc001 ~]# # 4. Watch it live while they advance the ticket
+[root@tfntosfxioc001 ~]# tail -f $T/logs/output-${N}_pge_automation.log
+INFO - Function: TufinUtilities.get_open_request
+INFO - ticket-id = 141858
+INFO - Internal
+INFO - Pre-approved project exception
+INFO - totalIPaddressList = 2
+INFO - length of AMPS list = 94
+INFO - Function: put_fields
+INFO -
+INFO - put_fieldsNoExit SUCCESSFUL
+INFO - put_fields status = 200
