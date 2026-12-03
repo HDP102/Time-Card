@@ -1,1 +1,6 @@
-ConvertTo-Json -InputObject $fw.rule_hit_count_enabled_scopes -Depth 10
+PS C:\WINDOWS\system32> ConvertTo-Json -InputObject $fw.rule_hit_count_enabled_scopes -Depth 10
+[
+    [
+
+    ]
+]
