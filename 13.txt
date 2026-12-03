@@ -1,1 +1,6 @@
-Yes, Illumio said we can limit it to specific workloads by label. We'd update the scope in the draft firewall settings and provision it. It can be scoped by app, env, role or location labels, and we can list more than one scope. Their support didn't give a recommendation either way, they set it to all workloads so it would work out of the box. I an drop a comment on support to ask them if you would prefer that. If you want to narrow it, which labels would you want to start with?
+Ask them pros and cons then we can decide
+ 
+Enabling for all vs specific
+ 
+Are we seeing hit counts on the console now ?
+ 
