@@ -1,1 +1,2 @@
-grep -n '"end_date"\|"backout_plan"\|"implementation_plan"\|"test_plan"\|"risk"\|"cmdb_ci"\|"risk_impact_analysis"' $S/ServiceNowAPI.py
+
+318:    payload = { "end_date": str(endDate),
