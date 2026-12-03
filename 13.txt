@@ -1,6 +1,17 @@
-PS C:\WINDOWS\system32> ConvertTo-Json -InputObject $fw.rule_hit_count_enabled_scopes -Depth 10
-[
-    [
+Hey Nithin, quick update on getting Illumio rule usage into FireMon for the cleanup. FireMon needs Illumio's Rule Hit Count feature turned on, and when I tried to check it through the API I got blocked, so I opened a case with Illumio support (case 00058306).
 
-    ]
-]
+Illumio enabled it on our PCE yesterday. As part of that, their support engineer also set the scope and provisioned it on their end, which shows in our policy history as version 3407 "Enable rule hit count." I checked and it's currently set to all workloads.
+
+A couple of questions. Are you okay keeping it at all workloads or would you rather narrow it to a smaller set of labels to start? And since Illumio provisioned it rather than us, do we need to put in a change record for it after the fact?
+
+
+Hi Sharmila,
+
+Thanks for enabling this. I confirmed active firewall_settings shows rule_hit_count_enabled_scopes as [[]] (all workloads), matching policy version 3407.
+
+The report template endpoint still returns 403 for our non-Owner API user. Can you confirm the minimum role needed for FireMon's read-only integration account to pull the Rule Hit Count report? We'd prefer not to give it Owner rights.
+
+I'll test report generation in the console and through FireMon and update you with the results. Please keep the case open until then.
+
+Hardik Patel
+Network Security - Security Control Management
