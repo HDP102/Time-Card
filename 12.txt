@@ -1,6 +1,5 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE
-S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
-cd $S
+[h2pradmin@tfntosfxioc001 ~]$ sudo -i
+[root@tfntosfxioc001 ~]# T=/opt/tufin/data/securechange/scripts/opt/PGE
 for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f $f.bak_20261203; done
 crontab -l > /root/crontab.bak_20261203
 ls -l *.bak_20261203 /root/crontab.bak_20261203
@@ -10,7 +9,34 @@ grep -n "'''" ServiceNowAPI.py
 
 # the new files parse cleanly (writes nothing)
 for f in LastDesignValidationCheck2.py ValidationClose2.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
+[root@tfntosfxioc001 ~]# S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+[root@tfntosfxioc001 ~]# cd $S
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f $f.bak_20261203; done
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# crontab -l > /root/crontab.bak_20261203
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# ls -l *.bak_20261203 /root/crontab.bak_20261203
+-rwxr-x--- 1 root root 16647 Oct 21  2025 LastDesignValidationCheck.py.bak_20261203
+-rw-r----- 1 root root  6318 Dec  3 08:38 /root/crontab.bak_20261203
+-rwxr-xr-x 1 root root 21142 Nov 20 11:12 ServiceNowAPI.py.bak_20261203
+-rwxr-x--- 1 root root 12033 Oct 21  2025 ValidationClose.py.bak_20261203
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# # line numbers still 3, 21, 412, 455?
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n "'''" ServiceNowAPI.py
+3:'''
+21:'''
+412:    '''REMOVE this line
+455:    ''' #REMOVE this line
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# # the new files parse cleanly (writes nothing)
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# for f in LastDesignValidationCheck2.py ValidationClose2.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
+LastDesignValidationCheck2.py OK
+ValidationClose2.py OK
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# ls -t $T/logs/output-1*_pge_automation.log | head -3
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141854_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141783_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141814_pge_automation.log
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n "403\|get_sysID\|change number" $(ls -t $T/logs/output-1*_pge_automation.log | head -1)
+122:INFO - Function: get_sysID
+124: Function: get_sysID = error: bad response from getting URL (ServiceNow) ...
+125: response status code = 403
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
 
-
-ls -t $T/logs/output-1*_pge_automation.log | head -3
-grep -n "403\|get_sysID\|change number" $(ls -t $T/logs/output-1*_pge_automation.log | head -1)
