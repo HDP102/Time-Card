@@ -1,15 +1,4 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE
-N=141858
-
-# 1. Every log/output file for this ticket, newest first
-ls -lt --time-style=+%H:%M $T/logs/ | grep $N
-
-# 2. The ServiceNow part of the main log (hides token lines)
-grep -n "Function:\|change number\|CHG\|sys_id\|status code\|returncode\|ERROR" $T/logs/output-${N}_pge_automation.log | grep -vi "token\|bearer"
-
-# 3. The change number / sys_id saved for this ticket
-ls -l $T/ServiceNowList | grep $N
-cat $T/ServiceNowList/*${N}* 2>/dev/null
-
-# 4. Watch it live while they advance the ticket
-tail -f $T/logs/output-${N}_pge_automation.log
+S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+ls -l --time-style=+%H:%M $S/LastDesignValidationCheck.py $T/logs/output-141858_pge_automation.log
+grep -c "executeServiceNowToSchedule" $S/LastDesignValidationCheck.py
+grep -n "Enter Service Now" $T/logs/output-141858_pge_automation.log
