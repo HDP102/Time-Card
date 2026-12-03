@@ -1,1 +1,25 @@
-cmdb_ci="tfncsffioc001" 
+cd $S
+RISK='4'
+CI='tfncsffioc001'
+
+cp -p ServiceNowAPI.py ServiceNowAPI.py.bak_20261203_fields
+
+RISK="$RISK" CI="$CI" python3 - <<'EOF'
+import os
+p = "ServiceNowAPI.py"
+s = open(p).read()
+old = '"justification" : str(businessJustification) }'
+assert s.count(old) == 1, "payload line not found exactly once - nothing changed"
+new = ('"justification" : str(businessJustification),\n'
+       '                "implementation_plan": "Firewall rule implemented by NPS per approved Tufin ticket # "+str(ticketID),\n'
+       '                "backout_plan": "Remove or disable the firewall rule per Tufin ticket # "+str(ticketID),\n'
+       '                "test_plan": "Tufin validation tests (SecureApp, DNS, AMPS, Tenable) and requester verification",\n'
+       '                "risk_impact_analysis": "Low - pre-approved standard firewall change",\n'
+       '                "risk": "' + os.environ["RISK"] + '",\n'
+       '                "cmdb_ci": "' + os.environ["CI"] + '" }')
+open(p, "w").write(s.replace(old, new))
+print("EDIT OK")
+EOF
+
+python3 -c "import ast;ast.parse(open('ServiceNowAPI.py').read())" && echo "SYNTAX OK"
+sed -n 318,330p ServiceNowAPI.py
