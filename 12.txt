@@ -1,7 +1,1 @@
-cd $S
-cp LastDesignValidationCheck2.py LastDesignValidationCheck.py
-cp ValidationClose2.py ValidationClose.py
-cmp LastDesignValidationCheck2.py LastDesignValidationCheck.py && cmp ValidationClose2.py ValidationClose.py && echo SWAP OK
-grep -c "executeServiceNowToSchedule" LastDesignValidationCheck.py
-grep -c "executeServiceNowToWhichState" ValidationClose.py
-for f in LastDesignValidationCheck.py ValidationClose.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
+grep -n '"end_date"\|"backout_plan"\|"implementation_plan"\|"test_plan"\|"risk"\|"cmdb_ci"\|"risk_impact_analysis"' $S/ServiceNowAPI.py
