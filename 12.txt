@@ -1,8 +1,10 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE
-S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
-cp -p $S/ServiceNowAPI.py $S/LastDesignValidationCheck2.py $S/ValidationClose2.py \
-      $T/scripts/Libraries/ServiceNowAPIupdate.py \
-      /opt/PGE/scripts/other/ServiceNowCloseCancel.sh /opt/PGE/scripts/other/ServiceNowCloseCancelAPI.py \
-      $T/scripts/ServiceNow/
-ls -l $T/scripts/ServiceNow/
+grep -n "get_token\|Unable to get a token\|get_sysID\|403" $T/logs/output-141854_pge_automation.log
 
+
+
+ls -l --time-style=long-iso $T/scripts/readCSVfiles/Collect_Inputs_FER_system.csv
+
+
+
+
+awk -F, '$1 ~ /serviceNowClientSecret/ {gsub(/^[ \t]+|[ \t]+$/,"",$2); printf "%s",$2}' $T/scripts/readCSVfiles/Collect_Inputs_FER_system.csv | sha256sum
