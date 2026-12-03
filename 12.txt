@@ -1,33 +1,15 @@
+T=/opt/tufin/data/securechange/scripts/opt/PGE
+S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+cd $S
+for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f $f.bak_20261203; done
+crontab -l > /root/crontab.bak_20261203
+ls -l *.bak_20261203 /root/crontab.bak_20261203
 
-Last login: Wed Dec  2 14:00:41 2026 from 172.22.175.110
-[h2pradmin@tfntosfxioc001 ~]$ T=/opt/tufin/data/securechange/scripts/opt/PGE
-[h2pradmin@tfntosfxioc001 ~]$ S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
-[h2pradmin@tfntosfxioc001 ~]$ cd $S
--bash: cd: /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable: Permission denied
-[h2pradmin@tfntosfxioc001 ~]$ for f in LastDesignValidationCheck.py ValidationClose.py ServiceNowAPI.py; do cp -p $f $f.bak_20261203; done
-cp: cannot stat 'LastDesignValidationCheck.py': No such file or directory
-cp: cannot stat 'ValidationClose.py': No such file or directory
-cp: cannot stat 'ServiceNowAPI.py': No such file or directory
-[h2pradmin@tfntosfxioc001 ~]$ crontab -l > /root/crontab.bak_20261203
--bash: /root/crontab.bak_20261203: Permission denied
-[h2pradmin@tfntosfxioc001 ~]$ ls -l *.bak_20261203 /root/crontab.bak_20261203
-ls: cannot access '*.bak_20261203': No such file or directory
-ls: cannot access '/root/crontab.bak_20261203': Permission denied
-[h2pradmin@tfntosfxioc001 ~]$
-[h2pradmin@tfntosfxioc001 ~]$ # line numbers still 3, 21, 412, 455?
-[h2pradmin@tfntosfxioc001 ~]$ grep -n "'''" ServiceNowAPI.py
-grep: ServiceNowAPI.py: No such file or directory
-[h2pradmin@tfntosfxioc001 ~]$ for f in LastDesignValidationCheck2.py ValidationClose2.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-FileNotFoundError: [Errno 2] No such file or directory: 'LastDesignValidationCheck2.py'
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-FileNotFoundError: [Errno 2] No such file or directory: 'ValidationClose2.py'
-[h2pradmin@tfntosfxioc001 ~]$
+# line numbers still 3, 21, 412, 455?
+grep -n "'''" ServiceNowAPI.py
 
-
-
+# the new files parse cleanly (writes nothing)
+for f in LastDesignValidationCheck2.py ValidationClose2.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
 
 
 ls -t $T/logs/output-1*_pge_automation.log | head -3
