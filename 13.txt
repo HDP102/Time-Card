@@ -1,7 +1,64 @@
-In ServiceNowAPI.py, change creation is two calls. newChange() creates the change from the template, then patch_ChangeData() PATCHes it at /api/sn_chg_rest/change/standard/{sys_id} with a payload dict at line 318. Today that dict has five keys: end_date, short_description, start_date, description and justification.
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# cd $S
+RISK='4'
+CI='tfncsffioc001'
 
-All I'm doing is adding six keys to that same dict: implementation_plan, backout_plan, test_plan, risk_impact_analysis, risk set to '4', and cmdb_ci set to 'tfncsffioc001'. The three plan fields include the ticket ID, the same way short description does. Same PATCH, same endpoint, no new calls, and no other functions touched.
+cp -p ServiceNowAPI.py ServiceNowAPI.py.bak_20261203_fields
 
-It has to happen at creation because the later Scheduled update, patch_UpdateData() in the ServiceNowAPIupdate library, only sends state and assignment_group. So the mandatory fields have to be on the record before that update runs, or ServiceNow rejects the move from -5 to -2.
+RISK="$RISK" CI="$CI" python3 - <<'EOF'
+import os
+p = "ServiceNowAPI.py"
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# RISK='4'
+s = open(p).read()
+old = '"justification" : str(businessJustification) }'
+assert s.count(old) == 1, "payload line not found exactly once - nothing changed"
+new = ('"justification" : str(businessJustification),\n'
+       '                "implementation_plan": "Firewall rule implemented by NPS per approved Tufin ticket # "+str(ticketID),\n'
+       '                "backout_plan": "Remove or disable the firewall rule per Tufin ticket # "+str(ticketID),\n'
+       '                "test_plan": "Tufin validation tests (SecureApp, DNS, AMPS, Tenable) and requester verification",\n'
+       '                "risk_impact_analysis": "Low - pre-approved standard firewall change",\n'
+       '                "risk": "' + os.environ["RISK"] + '",\n'
+       '                "cmdb_ci": "' + os.environ["CI"] + '" }')
+open(p, "w").write(s.replace(old, new))
+print("EDIT OK")
+EOF
 
-The edit itself is a Python find-and-replace on the exact justification line. It asserts the line appears exactly once before changing anything, then I run an ast.parse syntax check. The file is backed up as .bak_20261203_fields first."
+python3 -c "import ast;ast.parse(open('ServiceNowAPI.py').read())" && echo "SYNTAX OK"
+sed -n 318,330p ServiceNowAPI.py[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# CI='tfncsffioc001'
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# cp -p ServiceNowAPI.py ServiceNowAPI.py.bak_20261203_fields
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# RISK="$RISK" CI="$CI" python3 - <<'EOF'
+> import os
+> p = "ServiceNowAPI.py"
+> s = open(p).read()
+> old = '"justification" : str(businessJustification) }'
+> assert s.count(old) == 1, "payload line not found exactly once - nothing changed"
+> new = ('"justification" : str(businessJustification),\n'
+>        '                "implementation_plan": "Firewall rule implemented by NPS per approved Tufin ticket # "+str(ticketID),\n'
+>        '                "backout_plan": "Remove or disable the firewall rule per Tufin ticket # "+str(ticketID),\n'
+>        '                "test_plan": "Tufin validation tests (SecureApp, DNS, AMPS, Tenable) and requester verification",\n'
+>        '                "risk_impact_analysis": "Low - pre-approved standard firewall change",\n'
+>        '                "risk": "' + os.environ["RISK"] + '",\n'
+>        '                "cmdb_ci": "' + os.environ["CI"] + '" }')
+> open(p, "w").write(s.replace(old, new))
+> print("EDIT OK")
+> EOF
+EDIT OK
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# python3 -c "import ast;ast.parse(open('ServiceNowAPI.py').read())" && echo "SYNTAX OK"
+SYNTAX OK
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# sed -n 318,330p ServiceNowAPI.py
+    payload = { "end_date": str(endDate),
+                "short_description": "Tufin ticket # "+str(ticketID),
+                "start_date": str(startDate),
+                "description": str(summary),
+                "justification" : str(businessJustification),
+                "implementation_plan": "Firewall rule implemented by NPS per approved Tufin ticket # "+str(ticketID),
+                "backout_plan": "Remove or disable the firewall rule per Tufin ticket # "+str(ticketID),
+                "test_plan": "Tufin validation tests (SecureApp, DNS, AMPS, Tenable) and requester verification",
+                "risk_impact_analysis": "Low - pre-approved standard firewall change",
+                "risk": "4",
+                "cmdb_ci": "tfncsffioc001" }
+
+    logging.info('payload = '+str(payload))
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
