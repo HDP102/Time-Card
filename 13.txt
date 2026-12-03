@@ -1,6 +1,6 @@
-Ask them pros and cons then we can decide
- 
-Enabling for all vs specific
- 
-Are we seeing hit counts on the console now ?
- 
+Hi Sharmila,
+
+Our team would like to understand the tradeoffs before deciding on scope. Can you share the pros and cons of keeping Rule Hit Count enabled for all workloads versus limiting it to specific labels? Specifically, is there any performance or resource impact on the VENs or the PCE, any difference in data retention or report size, and anything else we should consider?
+
+Hardik Patel
+Network Security - Security Control Management
