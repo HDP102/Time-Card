@@ -1,7 +1,9 @@
-P=/opt/tufin/data/securechange/scripts/opt/PGE/scripts
-U=$(ls -d /tmp/ServiceNowAPI.py /home/h2pradmin/ServiceNowAPI.py 2>/dev/null | head -1 | xargs dirname); echo "uploaded in: $U"
-md5sum $U/ServiceNowAPI.py $U/ServiceNowAPIupdate.py
-diff $P/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py $U/ServiceNowAPI.py
-diff $P/Libraries/ServiceNowAPIupdate.py $U/ServiceNowAPIupdate.py
-diff /opt/PGE/scripts/other/Libraries/ServiceNowAPIupdate.py $U/ServiceNowAPIupdate.py
-grep -n "sys.path" /opt/PGE/scripts/other/ServiceNowCloseCancelAPI.py
+L=/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141886_pge_automation.log
+ls -l --time-style=+%H:%M $L; tail -8 $L | grep -vi "token\|secret" | cut -c1-180
+grep -c "ticket #" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt; tail -5 /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
+python3 - <<'EOF'
+import csv, requests, urllib3; urllib3.disable_warnings()
+c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
+t = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/141886", auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept':'application/json'}, verify=False, timeout=60).json()['ticket']
+print('status:', t.get('status'), '| workflow:', t.get('workflow', {}).get('name'), '| current step:', (t.get('current_step') or {}).get('name'))
+EOF
