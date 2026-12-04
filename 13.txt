@@ -1,3 +1,9 @@
+Teams message to Nithin:
+
+Illumio got back on all vs specific. They said there's no known performance impact on the VENs or PCE either way, and the report size is controlled by the rulesets and time range we pick when we generate it, not the scope. The big difference is that with a limited scope, any rule whose traffic only goes through out of scope VENs will show zero hits and look unused in FireMon, which could lead us to flag rules for cleanup that are actually in use. With all workloads we get full coverage and nothing to maintain as workloads change. Since the goal is cleanup, I'd lean toward keeping it at all workloads. Are you good with that? One more thing to note, only VENs on 23.2.30 or later report hit counts, so older VENs won't show hits even in scope.
+
+Follow-up to Sharmila:
+
 Hi Sharmila,
 
 Thanks, this helps. We're leaning toward keeping it at all workloads.
