@@ -1,9 +1,6 @@
-bash /root/snowcheck.sh 141886
+grep -n "changeIDvalue\|payload = " /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141886_pge_automation.log | cut -c1-200
 
 
 
-
-T=/opt/tufin/data/securechange/scripts/opt/PGE; N=141886
-grep -n "changeIDvalue\|payload = \|returncode = 1\|ERROR" $T/logs/output-${N}_pge_automation.log | grep -vi "token\|secret" | cut -c1-200
-grep -o "'state': {'display_value': '[A-Za-z]*'" $T/logs/output-${N}_pge_automation.log | tail -1
-grep -n -A10 "ticket # $N " /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep "ticket #\|payload\|already"
+bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
+grep -A12 "ticket # 141886" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep -o "payload = .*\|'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'"
