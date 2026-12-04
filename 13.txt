@@ -1,9 +1,15 @@
-Hi Victor, Mahesh, before we retest, one thing to decide:
+$pce = "https://us-scp41.illum.io:443"
+$org = "4325389"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$id  = Read-Host "API key ID"
+$sec = Read-Host "API secret" -AsSecureString
+$plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+$h = @{ Authorization = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$($id):$plain")) }
+Remove-Variable plain
 
-Yesterday I added 6 fields to the payload in ServiceNowAPI.py (implementation plan, backout plan, test plan, risk and impact analysis, risk = 4, and cmdb_ci = tfncsffioc001). Since the new template will now supply these, my values would overwrite the template's. The script sends them after the change is created. That includes cmdb_ci, which is the lab CI and would replace the prod CI in the template.
 
-Options:
-1. Restore the original file (backup is ready) and let the template own all of these fields.
-2. Keep only the fields the template won't cover, and remove the rest (at least cmdb_ci).
 
-I'd lean toward option 1. Mahesh, can you also confirm the new template's exact name? The script looks it up by name (currently "Tufin - Standard Change").
+Invoke-RestMethod -Uri "$pce/api/v2/orgs/$org/report_templates/rule_hit_count_report" -Headers $h
+
+$fw = Invoke-RestMethod -Uri "$pce/api/v2/orgs/$org/sec_policy/active/firewall_settings" -Headers $h
+$fw.rule_hit_count_enabled_scopes | ConvertTo-Json -Depth 10
