@@ -1,3 +1,7 @@
-Hey Jonathan, quick update on FireMon this week. Azure Firewall hit counts are still coming in after we moved them onto the existing security storage accounts with Walker, so we're not paying for separate storage. I also went through the full device list for the duplicate cleanup Nithin brought up. I only found one true duplicate so far, one of the B2B ASAs, and I'm confirming with Nithin before removing it. I'm also checking with FireMon support about the Azure side. I'm also looking into why the scheduled Change Report keeps timing out, and it looks like the large number of Azure devices is a big part of it.
-
-On Illumio, I worked a case with Illumio support and they turned on Rule Hit Count for us, which is what FireMon needs for cleanup. The catch is that Illumio only lets Organization Owner accounts pull that report, so FireMon's API account would need full admin rights to get it. The report also isn't showing in the console under my OC account yet. Nithin thinks we should be able to set up an Owner level API account for FireMon, but we wanted your opinion first since it gives FireMon full write access in Illumio. He and I are planning to talk it through Monday, and we'd like to get your take on it then too
+P=/opt/tufin/data/securechange/scripts/opt/PGE/scripts
+U=$(ls -d /tmp/ServiceNowAPI.py /home/h2pradmin/ServiceNowAPI.py 2>/dev/null | head -1 | xargs dirname); echo "uploaded in: $U"
+md5sum $U/ServiceNowAPI.py $U/ServiceNowAPIupdate.py
+diff $P/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py $U/ServiceNowAPI.py
+diff $P/Libraries/ServiceNowAPIupdate.py $U/ServiceNowAPIupdate.py
+diff /opt/PGE/scripts/other/Libraries/ServiceNowAPIupdate.py $U/ServiceNowAPIupdate.py
+grep -n "sys.path" /opt/PGE/scripts/other/ServiceNowCloseCancelAPI.py
