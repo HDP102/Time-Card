@@ -1,4 +1,8 @@
-cp LastDesignValidationCheck2.py LastDesignValidationCheck.py
-cp ValidationClose2.py ValidationClose.py
-cmp LastDesignValidationCheck2.py LastDesignValidationCheck.py && cmp ValidationClose2.py ValidationClose.py && echo SWAP OK
-grep -c "executeServiceNowToSchedule" LastDesignValidationCheck.py
+Hi Sharmila,
+
+Thanks, this helps. We're leaning toward keeping it at all workloads.
+
+Any update on the minimum role needed for our read-only integration account to pull the Rule Hit Count report? Our FireMon API user still gets a 403 on the report template endpoint, and we'd prefer not to give it Owner rights.
+
+Hardik Patel
+Network Security - Security Control Management
