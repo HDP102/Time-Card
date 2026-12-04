@@ -1,19 +1,12 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE; S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
-
-# 1. Did 141886 actually go through each step in Tufin? (step | assignee | status)
-python3 - <<'EOF'
-import csv, requests, urllib3; urllib3.disable_warnings()
-c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
-t = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/141886", auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept':'application/json'}, verify=False, timeout=60).json()['ticket']
-st = t['steps']['step']; st = st if isinstance(st, list) else [st]
-for i, s in enumerate(st, 1):
-    tk = s.get('tasks', {}).get('task', []); tk = tk if isinstance(tk, list) else [tk]
-    for k in tk: print(i, '|', s.get('name'), '|', k.get('assignee'), '|', k.get('status'))
-EOF
-
-# 2. Is prod running the NEW step scripts? (must be 2+ each)
-grep -c "executeServiceNowToSchedule" $S/LastDesignValidationCheck.py
-grep -c "executeServiceNowToWhichState" $S/ValidationClose.py
-
-# 3. Do these step scripts fire on prod at all? (other tickets' logs from today)
-grep -l "Enter Last Design Validation Check\|Enter Service Now" $(find $T/logs -name "output-1*_pge_automation.log" -newermt "$(date +%F)") 2>/dev/null | head
+S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
+cd $S
+ls -l LastDesignValidationCheck2.py ValidationClose2.py
+D=$(date +%Y%m%d_%H%M)
+cp -p LastDesignValidationCheck.py LastDesignValidationCheck.py.bak_$D
+cp -p ValidationClose.py ValidationClose.py.bak_$D
+cat LastDesignValidationCheck2.py > LastDesignValidationCheck.py
+cat ValidationClose2.py > ValidationClose.py
+grep -c "executeServiceNowToSchedule" LastDesignValidationCheck.py
+grep -c "executeServiceNowToWhichState" ValidationClose.py
+for f in LastDesignValidationCheck.py ValidationClose.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
+md5sum LastDesignValidationCheck.py ValidationClose.py
