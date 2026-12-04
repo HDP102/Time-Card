@@ -1,1 +1,5 @@
-sed -n 83p $S | grep -o "'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'\|'close_notes': {'display_value': '[^']*'\|'__meta': {[^}]*}"
+mkdir -p /tmp/snow_lab
+cp -p /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py /tmp/snow_lab/
+cp -p /opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py /tmp/snow_lab/
+chown -R h2pradmin /tmp/snow_lab; chmod 644 /tmp/snow_lab/*
+md5sum /tmp/snow_lab/*
