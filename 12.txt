@@ -4,3 +4,6 @@ grep -n "subjectName = \|payload = \|changeIDvalue\|ChangeValue" $L | grep -vi "
 
 
 grep -n "subjectName = \|\"short_description\"\|\"description\"" /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
+
+
+grep -o '"short_description":"[^"]*"\|"description":"[^"]*"' $T/logs/output_135811_ServiceNow_JSON_Patch_result.txt
