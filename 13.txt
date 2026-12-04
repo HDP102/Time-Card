@@ -3,3 +3,16 @@ grep -n "changeIDvalue\|Enter Service Now\|payload = " /opt/tufin/data/securecha
 
 bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
 grep -A12 "ticket # ${N}" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep -o "'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'"
+
+
+
+python3 - <<'EOF'
+import csv, requests, urllib3; urllib3.disable_warnings()
+c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
+t = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/141888", auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept':'application/json'}, verify=False, timeout=60).json()['ticket']
+st = t['steps']['step']; st = st if isinstance(st, list) else [st]
+for i, s in enumerate(st, 1):
+    tk = s.get('tasks', {}).get('task', []); tk = tk if isinstance(tk, list) else [tk]
+    for k in tk: print(i, '|', s.get('name'), '|', k.get('status'))
+print('ticket status:', t.get('status'))
+EOF
