@@ -1,1 +1,3 @@
-grep -n '"short_description"\|"description"' /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
+T=/opt/tufin/data/securechange/scripts/opt/PGE
+L=$(ls -t $T/logs/output-1*_pge_automation.log | head -1); echo $L
+grep -n "subjectName = \|payload = \|changeIDvalue\|ChangeValue" $L | grep -vi "secret\|token"
