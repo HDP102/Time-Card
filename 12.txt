@@ -1,3 +1,4 @@
 T=/opt/tufin/data/securechange/scripts/opt/PGE; N=135813
-grep -n "payload = .*close_code\|'state': {'display_value': '[A-Za-z]*'\|'close_notes': {'display_value': '[^']*'\|'close_code': {'display_value': '[^']*'" $T/logs/output-${N}_pge_automation.log \
-  | sed "s/.*\('state': {'display_value': '[A-Za-z]*'\).*\('close_code': {'display_value': '[^']*'\).*/\1  \2/" | tail -5
+grep -n "payload = .*close_code" $T/logs/output-${N}_pge_automation.log
+grep -o "'state': {'display_value': '[A-Za-z]*'" $T/logs/output-${N}_pge_automation.log | tail -1
+grep -o "'close_notes': {'display_value': '[^']*'" $T/logs/output-${N}_pge_automation.log | tail -1
