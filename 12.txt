@@ -1,2 +1,2 @@
-grep -n "changeIDvalue\|Enter Service Now\|executeServiceNowTo\|'state': {'display_value': '[A-Za-z]*'\|returncode" $T/logs/output-${N}_pge_automation.log \
-  | sed "s/.*'state': {'display_value': '\([A-Za-z]*\)'.*/  -> state now: \1/"
+S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
+grep -n "Enter Service Now to review" $S/*.py
