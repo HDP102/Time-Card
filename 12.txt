@@ -1,2 +1,21 @@
-grep -n "changeIDvalue\|Enter Service Now\|executeServiceNowTo\|'state': {'display_value': '[A-Za-z]*'\|returncode" $T/logs/output-${N}_pge_automation.log \
-  | sed "s/.*'state': {'display_value': '\([A-Za-z]*\)'.*/  -> state now: \1/"
+[root@tfncsffioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n "changeIDvalue\|Enter Service Now\|executeServiceNowTo\|'state': {'display_value': '[A-Za-z]*'\|returncode" $T/logs/output-${N}_pge_automation.log \
+>   | sed "s/.*'state': {'display_value': '\([A-Za-z]*\)'.*/  -> state now: \1/"
+21:INFO - process05.returncode = 0
+68:INFO - changeIDvalue = CHG0064107
+85:INFO - process1.returncode = 0
+111:INFO - process2.returncode = 0
+133:INFO - process3.returncode = 0
+167:INFO - process4.returncode = 0
+206:INFO - process5.returncode = 0
+242:INFO - process6.returncode = 0
+264:INFO - process7.returncode = 0
+276:INFO - process8.returncode = 0
+328:INFO -  Enter Service Now...
+329:INFO - Function: executeServiceNowToSchedule
+  -> state now: Scheduled
+416:INFO -  Enter Service Now to implement...
+417:INFO - Function: executeServiceNowToWhichState
+  -> state now: Implement
+461:INFO -  Enter Service Now to review...
+462:INFO - Function: executeServiceNowToWhichState
+[root@tfncsffioc001 SecureAPP_DNS_AMPS_Tenable]#
