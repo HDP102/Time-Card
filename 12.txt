@@ -1,12 +1,2 @@
-S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
-cd $S
-cp -p ServiceNowAPI.py ServiceNowAPI.py.bak_$(date +%Y%m%d)_desc
-python3 - <<'EOF'
-p = "ServiceNowAPI.py"; s = open(p).read()
-for old in ['"short_description": "Tufin ticket # "+str(ticketID),', '"description": str(summary),']:
-    assert s.count(old) == 1, "not found exactly once: " + old
-    s = s.replace(old, '# ' + old + '   # REM: read-only in SNOW std template - re-enable when allowed')
-open(p, "w").write(s); print("REM OK")
-EOF
-python3 -c "import ast;ast.parse(open('ServiceNowAPI.py').read())" && echo "SYNTAX OK"
-sed -n '/payload = { "end_date"/,/}/p' ServiceNowAPI.py
+L=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries
+grep -n "assignGroup" $L/ServiceNowAPIupdate.py
