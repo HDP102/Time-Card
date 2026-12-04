@@ -1,18 +1,2 @@
-[root@tfncsffioc001 SecureAPP_DNS_AMPS_Tenable]# N=135812
-[root@tfncsffioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n -i -A2 "ERROR\|failed\|unable\|cannot\|status code = [45]\|returncode = 1\|Traceback\|ignoredFields" \
->   $T/logs/output-${N}_pge_automation.log $T/logs/output_${N}_ServiceNow_JSON_*_result.txt 2>/dev/null \
->   | grep -v "check PATCH result\|error_message = {'display_value': ''" \
->   | grep -vi "token\|bearer\|secret\|password"
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-135812_pge_automation.log-367-INFO - Function: executeLastDesignValidationCheck
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-135812_pge_automation.log-368-INFO - Function: TufinUtilities.get_open_request
---
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-135812_pge_automation.log-461-INFO -  Enter Service Now to review...
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-135812_pge_automation.log-462-INFO - Function: executeServiceNowToWhichState
---
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135812_ServiceNow_JSON_Get_result.txt-66-u_reschedule_reaso = {'display_value': '', 'value': ''}
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135812_ServiceNow_JSON_Get_result.txt-67-escalation = {'display_value': 'Normal', 'value': 0.0}
---
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135812_ServiceNow_JSON_Patch_result.txt-66-u_reschedule_reaso = {'display_value': '', 'value': ''}
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135812_ServiceNow_JSON_Patch_result.txt-67-escalation = {'display_value': 'Normal', 'value': 0.0}
---
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135812_ServiceNow_JSON_Patch_result.txt:129:__meta = {'ignoredFields': []}
+grep -n "changeIDvalue\|Enter Service Now\|executeServiceNowTo\|'state': {'display_value': '[A-Za-z]*'\|returncode" $T/logs/output-${N}_pge_automation.log \
+  | sed "s/.*'state': {'display_value': '\([A-Za-z]*\)'.*/  -> state now: \1/"
