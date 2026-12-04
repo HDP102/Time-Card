@@ -1,1 +1,6 @@
-grep -n "assignment_group" /opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135811_ServiceNow_JSON_Get_result.txt
+T=/opt/tufin/data/securechange/scripts/opt/PGE
+N=135812
+grep -n -i -A2 "ERROR\|failed\|unable\|cannot\|status code = [45]\|returncode = 1\|Traceback\|ignoredFields" \
+  $T/logs/output-${N}_pge_automation.log $T/logs/output_${N}_ServiceNow_JSON_*_result.txt 2>/dev/null \
+  | grep -v "check PATCH result\|error_message = {'display_value': ''" \
+  | grep -vi "token\|bearer\|secret\|password"
