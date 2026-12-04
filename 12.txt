@@ -1,13 +1,1 @@
-python3 - <<'EOF'
-import csv, requests, urllib3, json; urllib3.disable_warnings()
-c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
-N = '135811'   # <- ticket that has passed step 5
-r = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/{N}",
-                 auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept': 'application/json'}, verify=False, timeout=60)
-print('status', r.status_code)
-steps = r.json()['ticket']['steps']['step']
-for i, st in enumerate(steps if isinstance(steps, list) else [steps], 1):
-    tasks = st.get('tasks', {}).get('task', [])
-    for t in (tasks if isinstance(tasks, list) else [tasks]):
-        print(i, '|', st.get('name'), '|', t.get('assignee'), '|', t.get('status'))
-EOF
+grep -n "assignment_group" /opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135811_ServiceNow_JSON_Get_result.txt
