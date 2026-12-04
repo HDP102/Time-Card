@@ -1,3 +1,4 @@
+S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
 cd $S
 cp -p ServiceNowAPI.py ServiceNowAPI.py.bak_$(date +%Y%m%d)_desc
 python3 - <<'EOF'
@@ -8,4 +9,4 @@ for old in ['"short_description": "Tufin ticket # "+str(ticketID),', '"descripti
 open(p, "w").write(s); print("REM OK")
 EOF
 python3 -c "import ast;ast.parse(open('ServiceNowAPI.py').read())" && echo "SYNTAX OK"
-grep -n "REM: read-only" ServiceNowAPI.py
+sed -n '/payload = { "end_date"/,/}/p' ServiceNowAPI.py
