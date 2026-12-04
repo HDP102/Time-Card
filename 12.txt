@@ -1,2 +1,2 @@
-S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
-less -N +/"Enter Service Now to review" $S/ValidationClose.py
+L=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries
+less -N +/"^def execute_ServiceNow" $L/ServiceNowAPIupdate.py
