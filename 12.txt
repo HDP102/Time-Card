@@ -1,1 +1,2 @@
-sed -n '462,$p' $T/logs/output-135812_pge_automation.log | grep -vi "token\|bearer\|secret" | cut -c1-300
+S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
+less -N +/"Enter Service Now to review" $S/ValidationClose.py
