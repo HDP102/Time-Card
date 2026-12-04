@@ -1,12 +1,5 @@
-S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
-cd $S
-ls -l LastDesignValidationCheck2.py ValidationClose2.py
-D=$(date +%Y%m%d_%H%M)
-cp -p LastDesignValidationCheck.py LastDesignValidationCheck.py.bak_$D
-cp -p ValidationClose.py ValidationClose.py.bak_$D
-cat LastDesignValidationCheck2.py > LastDesignValidationCheck.py
-cat ValidationClose2.py > ValidationClose.py
-grep -c "executeServiceNowToSchedule" LastDesignValidationCheck.py
-grep -c "executeServiceNowToWhichState" ValidationClose.py
-for f in LastDesignValidationCheck.py ValidationClose.py; do python3 -c "import ast;ast.parse(open('$f').read())" && echo "$f OK"; done
-md5sum LastDesignValidationCheck.py ValidationClose.py
+N=<new ticket#>
+grep -n "changeIDvalue\|Enter Service Now\|payload = " /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-${N}_pge_automation.log | cut -c1-200
+
+bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
+grep -A12 "ticket # ${N}" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep -o "'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'"
