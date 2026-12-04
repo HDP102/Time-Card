@@ -1,15 +1,5 @@
-# 1. Find the close/cancel job and its folder
-J=$(crontab -l | grep -o '/[^ ]*ServiceNowCloseCancel.sh' | head -1); [ -z "$J" ] && J=$(find /opt/PGE /opt/tufin -name ServiceNowCloseCancel.sh 2>/dev/null | head -1)
-echo "job: $J"; D=$(dirname "$J"); grep -n "python" "$J"
-
-# 2. Which library folder the close job's Python loads
+J=/opt/PGE/scripts/other/ServiceNowCloseCancel.sh; D=$(dirname $J)
+grep -n "python" $J
 grep -n "sys.path\|import ServiceNowAPIupdate" $D/ServiceNowCloseCancelAPI.py
-
-# 3. Every copy of the library on the server
 find /opt/PGE /opt/tufin -name ServiceNowAPIupdate.py 2>/dev/null | xargs ls -l
-
-# 4. Close and cancel payloads in each copy
-for f in $(find /opt/PGE /opt/tufin -name ServiceNowAPIupdate.py 2>/dev/null); do
-  echo "===== $f"
-  grep -n "close_code\|close_notes\|'cancel' in whichState\|stateValue = 4\|payload\['reason'\]\|payload\['assigned_to'\]" "$f"
-done
+for f in $(find /opt/PGE /opt/tufin -name ServiceNowAPIupdate.py 2>/dev/null); do echo "===== $f"; grep -n "close_code\|'cancel' in whichState\|payload\['reason'\]\|payload\['assigned_to'\]" "$f"; done
