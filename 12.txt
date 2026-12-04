@@ -1,1 +1,1 @@
-bash /root/snowcheck.sh 141886
+bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh; bash /root/snowcheck.sh 141886
