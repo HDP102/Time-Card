@@ -1,1 +1,9 @@
-bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh; bash /root/snowcheck.sh 141886
+bash /root/snowcheck.sh 141886
+
+
+
+
+T=/opt/tufin/data/securechange/scripts/opt/PGE; N=141886
+grep -n "changeIDvalue\|payload = \|returncode = 1\|ERROR" $T/logs/output-${N}_pge_automation.log | grep -vi "token\|secret" | cut -c1-200
+grep -o "'state': {'display_value': '[A-Za-z]*'" $T/logs/output-${N}_pge_automation.log | tail -1
+grep -n -A10 "ticket # $N " /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep "ticket #\|payload\|already"
