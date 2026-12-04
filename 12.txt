@@ -1,4 +1,2 @@
-T=/opt/tufin/data/securechange/scripts/opt/PGE; N=135813
-grep -n "payload = .*close_code" $T/logs/output-${N}_pge_automation.log
-grep -o "'state': {'display_value': '[A-Za-z]*'" $T/logs/output-${N}_pge_automation.log | tail -1
-grep -o "'close_notes': {'display_value': '[^']*'" $T/logs/output-${N}_pge_automation.log | tail -1
+S=/opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
+grep -n -A12 "ticket # 135813" $S | grep -vi "token\|secret" | cut -c1-250
