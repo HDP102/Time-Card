@@ -1,13 +1,19 @@
+T=/opt/tufin/data/securechange/scripts/opt/PGE; S=$T/scripts/SecureAPP_DNS_AMPS_Tenable
+
+# 1. Did 141886 actually go through each step in Tufin? (step | assignee | status)
 python3 - <<'EOF'
 import csv, requests, urllib3; urllib3.disable_warnings()
-B='/opt/tufin/data/securechange/scripts/opt/PGE'
-c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open(B+'/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
-chg, sysid = [x.strip() for x in open(B+'/ServiceNowList/Ticket_141886.txt').read().split('\n')[:2]]
-h = c['serviceNowhostname']
-tok = requests.post(f'https://{h}/oauth_token.do', data={'grant_type':'client_credentials','username':c['serviceNowUser'],
-      'client_id':c['serviceNowClientID'],'client_secret':c['serviceNowClientSecret']}, verify=False, timeout=60).json().get('access_token','')
-r = requests.get(f'https://{h}/api/sn_chg_rest/change/standard/{sysid}', headers={'Authorization':'Bearer '+tok,'Accept':'application/json'}, verify=False, timeout=60)
-res = r.json().get('result', {})
-g = lambda k: (res.get(k) or {}).get('display_value', '') if isinstance(res.get(k), dict) else res.get(k)
-print('HTTP', r.status_code, '|', chg, '| state:', g('state'), '| close_code:', g('close_code'), '| assigned_to:', g('assigned_to'))
+c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
+t = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/141886", auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept':'application/json'}, verify=False, timeout=60).json()['ticket']
+st = t['steps']['step']; st = st if isinstance(st, list) else [st]
+for i, s in enumerate(st, 1):
+    tk = s.get('tasks', {}).get('task', []); tk = tk if isinstance(tk, list) else [tk]
+    for k in tk: print(i, '|', s.get('name'), '|', k.get('assignee'), '|', k.get('status'))
 EOF
+
+# 2. Is prod running the NEW step scripts? (must be 2+ each)
+grep -c "executeServiceNowToSchedule" $S/LastDesignValidationCheck.py
+grep -c "executeServiceNowToWhichState" $S/ValidationClose.py
+
+# 3. Do these step scripts fire on prod at all? (other tickets' logs from today)
+grep -l "Enter Last Design Validation Check\|Enter Service Now" $(find $T/logs -name "output-1*_pge_automation.log" -newermt "$(date +%F)") 2>/dev/null | head
