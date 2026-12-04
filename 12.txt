@@ -6,4 +6,16 @@ grep -n "subjectName = \|payload = \|changeIDvalue\|ChangeValue" $L | grep -vi "
 grep -n "subjectName = \|\"short_description\"\|\"description\"" /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
 
 
-grep -o '"short_description":"[^"]*"\|"description":"[^"]*"' $T/logs/output_135811_ServiceNow_JSON_Patch_result.txt
+python3 - <<'EOF'
+import json
+p = '/opt/tufin/data/securechange/scripts/opt/PGE/logs/output_135811_ServiceNow_JSON_Patch_result.txt'
+txt = open(p).read()
+try:
+    d = json.loads(txt)
+except Exception:
+    import re; print(re.findall(r'.{0,10}(?:short_description|"description").{0,160}', txt)); raise SystemExit
+r = d.get('result', d)
+for k in ('number', 'short_description', 'description'):
+    v = r.get(k)
+    print(k, '=>', v.get('display_value', v.get('value')) if isinstance(v, dict) else v)
+EOF
