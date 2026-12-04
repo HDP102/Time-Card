@@ -1,2 +1,1 @@
-S=/opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt
-grep -n -A12 "ticket # 135813" $S | grep -vi "token\|secret" | cut -c1-250
+sed -n 83p $S | grep -o "'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'\|'close_notes': {'display_value': '[^']*'\|'__meta': {[^}]*}"
