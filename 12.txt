@@ -1,4 +1,4 @@
-L=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries
-sed -n '/^def patch_UpdateData/,/^def /p' $L/ServiceNowAPIupdate.py | grep -vi "secret\|password" | cat -n
-sed -n '/^def execute_ServiceNow/,/^def \|^#===/p' $L/ServiceNowAPIupdate.py | grep -vi "secret\|password" | head -40 | cat -n
-grep -n "^import\|^from" $L/ServiceNowAPIupdate.py
+for f in /opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py \
+         $(dirname $(crontab -l | grep -o '/[^ ]*ServiceNowCloseCancel.sh' | head -1) 2>/dev/null)/Libraries/ServiceNowAPIupdate.py; do
+  [ -f "$f" ] && echo "== $f" && grep -n -A5 "if 'close' in whichState" "$f"
+done
