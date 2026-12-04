@@ -1,2 +1,1 @@
-S=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable
-grep -n "Enter Service Now to review" $S/*.py
+sed -n '462,$p' $T/logs/output-135812_pge_automation.log | grep -vi "token\|bearer\|secret" | cut -c1-300
