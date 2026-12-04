@@ -1,1 +1,1 @@
-grep -n "std_change_record_producer" $S/ServiceNowAPI.py $L/ServiceNowAPIupdate.py
+grep -n '"short_description"\|"description"' /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py
