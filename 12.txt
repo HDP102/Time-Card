@@ -1,20 +1,3 @@
-f=/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py
-FIX_CLOSE=no        # <- set to yes ONLY if Mahesh says CHG0064110 did NOT close
-cp -p $f $f.bak_$(date +%Y%m%d)_closecancel
-FIX_CLOSE=$FIX_CLOSE python3 - "$f" <<'EOF'
-import sys, os
-p = sys.argv[1]; s = open(p).read()
-if "payload['reason']" not in s:
-    start = s.index('def patch_UpdateData(')
-    log_line = "logging.info('payload = '+str(payload))"
-    i = s.index(log_line, start); ls = s.rfind('\n', 0, i) + 1; ind = s[ls:i]
-    s = s[:ls] + (ind + "if 'cancel' in whichState.lower():   # ADDED 2026-12-04: SNOW requires reason to cancel\n"
-                  + ind + "    payload['reason'] = 'Cancelled from Tufin - FER ticket was rejected or cancelled'\n") + s[ls:]
-    print('REASON ADDED')
-if os.environ.get('FIX_CLOSE') == 'yes':
-    assert s.count('"close_code":"successful"') == 1, 'close_code line not found exactly once'
-    s = s.replace('"close_code":"successful"', '"close_code":"Successful"'); print('CLOSE_CODE -> Successful')
-open(p, 'w').write(s)
-EOF
-python3 -c "import ast;ast.parse(open('$f').read())" && echo "SYNTAX OK"
-grep -n "close_code\|payload\['reason'\]\|payload\['assigned_to'\]" $f
+T=/opt/tufin/data/securechange/scripts/opt/PGE; N=135813
+grep -n "payload = .*close_code\|'state': {'display_value': '[A-Za-z]*'\|'close_notes': {'display_value': '[^']*'\|'close_code': {'display_value': '[^']*'" $T/logs/output-${N}_pge_automation.log \
+  | sed "s/.*\('state': {'display_value': '[A-Za-z]*'\).*\('close_code': {'display_value': '[^']*'\).*/\1  \2/" | tail -5
