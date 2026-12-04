@@ -1,14 +1,9 @@
-Teams message to Nithin:
+Hi Victor, Mahesh, before we retest, one thing to decide:
 
-Illumio got back on all vs specific. They said there's no known performance impact on the VENs or PCE either way, and the report size is controlled by the rulesets and time range we pick when we generate it, not the scope. The big difference is that with a limited scope, any rule whose traffic only goes through out of scope VENs will show zero hits and look unused in FireMon, which could lead us to flag rules for cleanup that are actually in use. With all workloads we get full coverage and nothing to maintain as workloads change. Since the goal is cleanup, I'd lean toward keeping it at all workloads. Are you good with that? One more thing to note, only VENs on 23.2.30 or later report hit counts, so older VENs won't show hits even in scope.
+Yesterday I added 6 fields to the payload in ServiceNowAPI.py (implementation plan, backout plan, test plan, risk and impact analysis, risk = 4, and cmdb_ci = tfncsffioc001). Since the new template will now supply these, my values would overwrite the template's. The script sends them after the change is created. That includes cmdb_ci, which is the lab CI and would replace the prod CI in the template.
 
-Follow-up to Sharmila:
+Options:
+1. Restore the original file (backup is ready) and let the template own all of these fields.
+2. Keep only the fields the template won't cover, and remove the rest (at least cmdb_ci).
 
-Hi Sharmila,
-
-Thanks, this helps. We're leaning toward keeping it at all workloads.
-
-Any update on the minimum role needed for our read-only integration account to pull the Rule Hit Count report? Our FireMon API user still gets a 403 on the report template endpoint, and we'd prefer not to give it Owner rights.
-
-Hardik Patel
-Network Security - Security Control Management
+I'd lean toward option 1. Mahesh, can you also confirm the new template's exact name? The script looks it up by name (currently "Tufin - Standard Change").
