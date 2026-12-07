@@ -1,6 +1,6 @@
-grep -n "changeIDvalue\|payload = " /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141886_pge_automation.log | cut -c1-200
-
-
-
-bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
-grep -A12 "ticket # 141886" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep -o "payload = .*\|'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'"
+PS C:\Users\H2PR\OneDrive - PGE\Documents\F5> py f5_vip_clone.py --env lab --probe
+SecureChange login (lab: keeppgelabsecure.utility.pge.com)
+  Username [ticketAPI]: ticketAPI
+  Password for ticketAPI: 
+200
+workflow id: None  name: None
