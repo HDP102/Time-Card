@@ -1,18 +1,1 @@
-N=<new ticket#>
-grep -n "changeIDvalue\|Enter Service Now\|payload = " /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-${N}_pge_automation.log | cut -c1-200
-
-bash /opt/PGE/scripts/other/ServiceNowCloseCancel.sh
-grep -A12 "ticket # ${N}" /opt/PGE/scripts/other/ServiceNowCloseCancel_tickets_status.txt | grep -o "'state': {'display_value': '[A-Za-z]*'\|'close_code': {'display_value': '[^']*'"
-
-
-
-python3 - <<'EOF'
-import csv, requests, urllib3; urllib3.disable_warnings()
-c = {r[0].strip(): r[1].strip() for i, r in enumerate(csv.reader(open('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/readCSVfiles/Collect_Inputs_FER_system.csv'))) if i and len(r) > 1}
-t = requests.get(f"https://{c['tufinServer']}/securechangeworkflow/api/securechange/tickets/141888", auth=(c['tufinUser'], c['tufinPassword']), headers={'Accept':'application/json'}, verify=False, timeout=60).json()['ticket']
-st = t['steps']['step']; st = st if isinstance(st, list) else [st]
-for i, s in enumerate(st, 1):
-    tk = s.get('tasks', {}).get('task', []); tk = tk if isinstance(tk, list) else [tk]
-    for k in tk: print(i, '|', s.get('name'), '|', k.get('status'))
-print('ticket status:', t.get('status'))
-EOF
+This adds an extra-scope rule in the A: Imaging | E: Production ruleset permitting workloads labelled A: SpringApps_DSS (PCE_Local), R: DSS, E: Production to reach workloads labelled A: Imaging, R: Captiva, E: Production, L: Aurora on TCP 8080, so that the imaging Azure environment can submit documents to Captiva for indexing and classification. Both label sets are fully specified, which keeps the rule scoped to the intended workloads, and the urgency of the request is noted. One item to address. TCP 8080 is cleartext HTTP and this is a production path carrying document content for indexing, which is likely to include personally identifiable information. Please confirm whether Captiva exposes this service over TLS, typically on 8443, and move the rule to the encrypted port if so. If Captiva does not support TLS on this interface, please record that as an application limitation so it is captured for remediation rather than accepted implicitly, as the equivalent non-production request under SCTASK0032184 raised the same point for the Adlib transform service.
