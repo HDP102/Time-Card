@@ -1,6 +1,1 @@
-PS C:\Users\H2PR\OneDrive - PGE\Documents\F5> py f5_vip_clone.py --env lab --probe
-SecureChange login (lab: keeppgelabsecure.utility.pge.com)
-  Username [ticketAPI]: ticketAPI
-  Password for ticketAPI: 
-200
-workflow id: None  name: None
+py -c "import json;d=json.load(open('f5_output/workflow_definition.json'));print(list(d)[:10]);print(json.dumps(d)[:1500])"
