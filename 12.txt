@@ -1,4 +1,15 @@
-wf = r.json().get("workflow", r.json())
-
-
-d = r.json(); wf = next((v for k, v in d.items() if k.endswith("workflow")), d)
+PS C:\Users\H2PR\OneDrive - PGE\Documents\F5> py f5_vip_clone.py --env lab --probe
+SecureChange login (lab: keeppgelabsecure.utility.pge.com)
+  Username [ticketAPI]: ticketAPI
+  Password for ticketAPI: 
+200
+workflow id: 2847  name: Clone Server and Network Object Access Request
+step: Open request
+   clone_server_policy              Clone Server Access Information
+   text_area                        Reason for Change - In case a parent ticket number exists, write it here.  In other case write the reason for change.
+   text_field                       Charge Code / Order Number
+step: Design Access
+   clone_server_policy              Clone Server Access Information
+step: Implementation
+   clone_server_policy              Clone Server Access Information
+   text_area                        Add notes or comments relevant to this request.
