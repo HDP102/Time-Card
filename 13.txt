@@ -1,1 +1,24 @@
-This adds an extra-scope rule in the A: Imaging | E: Production ruleset permitting workloads labelled A: SpringApps_DSS (PCE_Local), R: DSS, E: Production to reach workloads labelled A: Imaging, R: Captiva, E: Production, L: Aurora on TCP 8080, so that the imaging Azure environment can submit documents to Captiva for indexing and classification. Both label sets are fully specified, which keeps the rule scoped to the intended workloads, and the urgency of the request is noted. One item to address. TCP 8080 is cleartext HTTP and this is a production path carrying document content for indexing, which is likely to include personally identifiable information. Please confirm whether Captiva exposes this service over TLS, typically on 8443, and move the rule to the encrypted port if so. If Captiva does not support TLS on this interface, please record that as an application limitation so it is captured for remediation rather than accepted implicitly, as the equivalent non-production request under SCTASK0032184 raised the same point for the Adlib transform service.
+Tufin Automation: F5 VIP IP Migration – Clone Firewall Access (SecureChange)
+
+TIP: Off
+Work Category: Improvement & Automation
+Priority: High
+Engagement Status: Active
+Primary Engineer: Patel, Hardik
+Secondary Engineer: Mier III, Victor ⚠
+Project Manager: Mier III, Victor ⚠ (or Rey, if he wants to be the PM on these)
+Environment: ⚠ Ask Victor. The first sheet is FX core non-prod, but the form's options are ODN, GDN, UDN or all 3, and I don't know which network these VIPs are on.
+Start Date: 12/04/2026
+Target Implementation Date: 12/14/2026 ⚠ (the lab test plus the first prod batch, before your time off)
+Target Completion Date: 01/30/2027 ⚠ (finishing depends on the F5 cutover and the decommission phase)
+Number of Sites: leave blank
+Engineering Deliverable: Python automation (SecureChange REST) for the F5 team's VIP IP migration. It validates the F5 team's old→new IP mapping sheet and opens one "Clone Server and Network Object Access Request" ticket per pair, so each new VIP IP gets the same firewall access as the old one. Designers and implementers review and implement as usual. It's dry-run by default, keeps a state file so reruns never duplicate tickets, and can optionally limit tickets to IPs that have rules. Later phases: update SecureApp objects, then decommission the old IPs.
+Charge Code: 70055709 ⚠ (confirm with Victor)
+Reference Link: leave blank until it's in GitHub (f5_vip_clone.py)
+Catch Back Plan: The lab clone workflow (2847) is inactive because a step has no participants. Victor needs to assign the participants and add ticketAPI as a requester before the first test ticket.
+
+Operations Hand-Off
+
+Handoff Status: Not started
+Implementation Status: In progress (the script is built and the lab probe passed; waiting on the workflow to be activated)
+Implementation Reference: leave blank
