@@ -1,15 +1,14 @@
-PS C:\Users\H2PR\OneDrive - PGE\Documents\F5> py f5_vip_clone.py --env lab --probe
-SecureChange login (lab: keeppgelabsecure.utility.pge.com)
-  Username [ticketAPI]: ticketAPI
-  Password for ticketAPI: 
-200
-workflow id: 2847  name: Clone Server and Network Object Access Request
-step: Open request
-   clone_server_policy              Clone Server Access Information
-   text_area                        Reason for Change - In case a parent ticket number exists, write it here.  In other case write the reason for change.
-   text_field                       Charge Code / Order Number
-step: Design Access
-   clone_server_policy              Clone Server Access Information
-step: Implementation
-   clone_server_policy              Clone Server Access Information
-   text_area                        Add notes or comments relevant to this request.
+"The F5 team is moving their virtual servers (VIPs) from old IP addresses to new ones. Every old VIP IP has firewall rules allowing traffic to it, and those rules have to be copied to the new IP before the switch. Otherwise the apps break. There are a lot of IPs, so doing it by hand in Tufin isn't realistic. I'm automating it with a Python script against the SecureChange API.
+
+How it works, in phases:
+
+Phase 0, validation. The script reads the F5 team's old-to-new IP mapping spreadsheet and checks it: bad IPs, duplicates, and one old IP pointing to two new ones. Problems go into a report instead of becoming tickets.
+Phase 1, clone tickets. For each valid pair, it opens a ticket in Tufin's built-in Clone Server and Network Object Access Request workflow. Tufin then works out the rules needed to give the new IP the same access as the old one. Our normal designers and implementers review and push them, so nothing goes to the firewalls without a person approving it.
+Phase 2, SecureApp clean-up. Once a clone ticket is resolved, the old IP gets updated to the new one in SecureApp, so app owners see the right addresses.
+Phase 3, decommission, later. After the F5 team confirms nothing still uses the old IPs, decommission tickets remove the old access.
+
+Safety: it runs in dry-run mode by default, so nothing is posted until we say so. It keeps a record of every ticket it created, so a rerun never duplicates anything. It's tested in the lab first: one ticket, checked by hand, before anything touches prod.
+
+Where it is now: the script is built, and it connects to the lab. I've confirmed the workflow's fields match what the script sends. Two things are blocking the first test ticket: the clone workflow in the lab is inactive because a step has no one assigned, and I need Victor to confirm the charge code. After that, it's one lab ticket, then the full run in prod.
+
+One open decision: Tony thinks only 10 to 15% of these IPs actually have rules. The script can check that first and only open tickets for IPs with rules, which keeps thousands of empty tickets out of the queue. Victor and I need to agree on that before we rely on it."
