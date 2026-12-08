@@ -1,14 +1,28 @@
-"The F5 team is moving their virtual servers (VIPs) from old IP addresses to new ones. Every old VIP IP has firewall rules allowing traffic to it, and those rules have to be copied to the new IP before the switch. Otherwise the apps break. There are a lot of IPs, so doing it by hand in Tufin isn't realistic. I'm automating it with a Python script against the SecureChange API.
+Check the lab workflow is active now:
+py f5_vip_clone.py --env lab --probe
 
-How it works, in phases:
+You want active: True. If it still says False ... SOME_STEP_HAS_NO_PARTICIPANTS, stop there and ping Victor. The steps below only need it for 4.
 
-Phase 0, validation. The script reads the F5 team's old-to-new IP mapping spreadsheet and checks it: bad IPs, duplicates, and one old IP pointing to two new ones. Problems go into a report instead of becoming tickets.
-Phase 1, clone tickets. For each valid pair, it opens a ticket in Tufin's built-in Clone Server and Network Object Access Request workflow. Tufin then works out the rules needed to give the new IP the same access as the old one. Our normal designers and implementers review and push them, so nothing goes to the firewalls without a person approving it.
-Phase 2, SecureApp clean-up. Once a clone ticket is resolved, the old IP gets updated to the new one in SecureApp, so app owners see the right addresses.
-Phase 3, decommission, later. After the F5 team confirms nothing still uses the old IPs, decommission tickets remove the old access.
+Dry run with the real workbook (posts nothing, no login):
+py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx
 
-Safety: it runs in dry-run mode by default, so nothing is posted until we say so. It keeps a record of every ticket it created, so a rerun never duplicates anything. It's tested in the lab first: one ticket, checked by hand, before anything touches prod.
+Send me the Phase 0 summary line and any problem rows.
 
-Where it is now: the script is built, and it connects to the lab. I've confirmed the workflow's fields match what the script sends. Two things are blocking the first test ticket: the clone workflow in the lab is inactive because a step has no one assigned, and I need Victor to confirm the charge code. After that, it's one lab ticket, then the full run in prod.
+Optional, read-only: which old IPs have rules:
+py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx --check-rules
 
-One open decision: Tony thinks only 10 to 15% of these IPs actually have rules. The script can check that first and only open tickets for IPs with rules, which keeps thousands of empty tickets out of the queue. Victor and I need to agree on that before we rely on it."
+Check that the counts in f5_output\rule_check_lab_*.csv look sane.
+
+One real lab ticket:
+py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live --limit 1
+
+Open that ticket in lab SecureChange and check four things: the old and new IPs are in the clone field, the reason and charge code are filled in, it moved to Design Access, and it went to the right group. A 403 here means ticketAPI isn't a step-1 requester yet.
+
+Status check:
+py f5_vip_clone.py --env lab --status
+Prod, once the lab ticket looks right and Victor is OK with it:
+py f5_vip_clone.py --env prod --probe
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live --limit 1
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live
+
+The last run skips the IP that already has a ticket. Before the full run, decide with Victor
