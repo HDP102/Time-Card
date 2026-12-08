@@ -1,2 +1,2 @@
-py app_rule_details.py --app APP-3412 APP-3395 --probe
-py app_rule_details.py --app APP-3412 APP-3395
+dir ..\SharedData\JD4M_Rules*.xlsx
+findstr /n "ONLY_SME     =" escalation_notify_demo.py
