@@ -1,3 +1,2 @@
-py -c "import openpyxl,glob,os;f=max(glob.glob(r'<HRV folder>\*HRV*.xlsx'),key=os.path.getmtime);print('source:',f);wb=openpyxl.load_workbook(f,read_only=True);ws=wb['Rules'];rows=list(ws.iter_rows(values_only=True));keys=('APP-3395','APP-3412','E1RN','RICHARDSON');hit=[r for r in rows[1:] if any(k in str(c).upper() for c in r if c for k in keys)];o=openpyxl.Workbook();s=o.active;s.title='Rules';s.append(rows[0]);[s.append(r) for r in hit];o.save('Jacques_Eric_Rules.xlsx');print(len(hit),'rules -> Jacques_Eric_Rules.xlsx')"
-
-On it. Pulling every rule for APP-3395 and APP-3412, plus anything with Eric Richardson as owner, from the HRV export. I'll have the count before the call.
+py app_rule_details.py --app APP-3412 APP-3395 --probe
+py app_rule_details.py --app APP-3412 APP-3395
