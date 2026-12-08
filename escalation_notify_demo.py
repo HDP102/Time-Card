@@ -121,7 +121,11 @@ SCOPE_GLOB     = "JD4M_Rules*.xlsx"   # HRV export Rules tab, filtered on IT SME
 COL_UID        = ["Rule UID", "UID", "rule_uid", "SecureTrack Rule ID"]   # first header found wins
 COL_DEVICE     = ["Device Name", "Device", "device"]
 COL_RULE       = ["Rule Name", "ID on Device", "rule_name"]
-COL_APP_ID     = ["Single APPID", "App-ID", "APP ID", "Application ID"]
+COL_APP_ID     = ["Single APPID", "App-ID", "APP ID", "App ID", "Application ID"]
+# Optional rule-detail columns (app_rule_details.py output). Copied into the emailed attachment
+# when the scope file has them; files without them give the same attachment as before.
+DETAIL_COLS    = ["Rule ID", "Action", "Source", "Destination", "Services / Ports", "Application"]
+RECERT_CHOICES = "Recertify,Decertify"
 COL_LAST_HIT   = ["Last Hit", "last_hit"]
 ROLE_COLUMNS   = ["IT SME", "IT SME Backup", "IT Lead", "IT Lead Delegate",
                   "Client Owner", "IT Director", "IT Senior Leader"]
@@ -186,7 +190,7 @@ DISABLED_NOTICE_TO_ROLES = ["Client Owner", "IT Director"]   # app leadership fr
 DISABLED_NOTICE_CC_ROLES = ["IT SME", "IT SME Backup", "IT Lead"]
 
 # ── Filters (apply in every mode) ──────────────────────────────────────
-ONLY_SME     = []              # only groups whose IT SME/Backup CorpID is in this list
+ONLY_SME     = ["JD4M"]        # DEMO: only email groups where JD4M is the IT SME (other APP-3395/3412 owners are not emailed)
 EXCLUDE      = ["T1KY"]        # CorpIDs never emailed (T1KY = IT Senior Leader, kept off per demo feedback)
 CC_ALWAYS    = ["S9CH", "N6B4"]  # visible CC on every notice (Swapnil, Nitin)
 
@@ -339,6 +343,7 @@ def load_scope():
             "hit": COL_LAST_HIT, "cert": COL_CERT_DATE, "dec": COL_DECISION,
             "dis": COL_DISABLED}.items()}
         roles_idx = {r: header.index(r) for r in ROLE_COLUMNS if r in header}
+        detail_idx = {d: header.index(d) for d in DETAIL_COLS if d in header}
         amps_idx = {side: find_col(header, [col]) for side, col in COL_AMPS_OWNERS.items()
                     if side in OWNER_SIDES}
         amps_idx = {k: v for k, v in amps_idx.items() if v is not None}
@@ -374,6 +379,8 @@ def load_scope():
                 "last_hit": str(g("hit") or "Never"),
                 "cert_date": as_date(g("cert")), "decision": str(g("dec") or "").strip(),
                 "source": f.name, "apps": apps,
+                "detail": {d: ("" if i >= len(row) or row[i] is None else str(row[i]))
+                           for d, i in detail_idx.items()},
             }
             added += 1
         log(f"  {f.name}: {added:,} rules ({fmt} owner format"
@@ -648,13 +655,45 @@ for <strong>{escape(CAMPAIGN_NAME)}</strong>. All rules must be recertified by
 
 
 def rules_xlsx(rules):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
+    details = [d for d in DETAIL_COLS if any(r.get("detail", {}).get(d) for r in rules)]
     wb = Workbook()
     ws = wb.active
     ws.title = "Outstanding"
-    ws.append(["Device", "Rule Name", "Rule UID", "App ID", "Last Hit", "Certification Date"])
+    head = ["Device", "Rule Name", "Rule UID", "App ID", *details, "Last Hit", "Certification Date"]
+    if details:
+        head += ["Recertify?", "Recertification Date", "Comments"]
+    ws.append(head)
     for r in rules:
-        ws.append([r["device"], r["rule"], r["uid"], r["app_id"], r["last_hit"],
-                   r["cert_date"].isoformat() if r["cert_date"] else ""])
+        row = [r["device"], r["rule"], r["uid"], r["app_id"],
+               *[r.get("detail", {}).get(d, "") for d in details], r["last_hit"],
+               r["cert_date"].isoformat() if r["cert_date"] else ""]
+        ws.append(row + (["", None, ""] if details else []))
+    if details:
+        n = max(2, len(rules) + 1)
+        pick = get_column_letter(head.index("Recertify?") + 1)
+        date = get_column_letter(head.index("Recertification Date") + 1)
+        dv = DataValidation(type="list", formula1=f'"{RECERT_CHOICES}"', allow_blank=True)
+        dd = DataValidation(type="date", operator="greaterThan", formula1="DATE(2020,1,1)",
+                            allow_blank=True)
+        ws.add_data_validation(dv); ws.add_data_validation(dd)
+        dv.add(f"{pick}2:{pick}{n}"); dd.add(f"{date}2:{date}{n}")
+        for c in list(ws[pick][1:]) + list(ws[date][1:]):
+            c.fill = PatternFill("solid", fgColor="FFF2CC")
+        for c in ws[date][1:]:
+            c.number_format = "mm/dd/yyyy"
+        wide = {"Source": 45, "Destination": 45, "Services / Ports": 35, "Rule Name": 35,
+                "Rule UID": 38, "Comments": 30}
+        for i, h in enumerate(head, 1):
+            ws.column_dimensions[get_column_letter(i)].width = wide.get(h, 16)
+        for row in ws.iter_rows(min_row=2):
+            for c in row:
+                c.alignment = Alignment(wrap_text=True, vertical="top")
+    for c in ws[1]:
+        c.font = Font(bold=True)
+    ws.freeze_panes = "C2"
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()
