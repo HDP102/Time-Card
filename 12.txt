@@ -1,2 +1,373 @@
-dir ..\SharedData\JD4M_Rules*.xlsx
-findstr /n "ONLY_SME     =" escalation_notify_demo.py
+PS C:\Users\H2PR\OneDrive - PGE\Documents\Github Automation\NPS-Automation\NPS-Automation\NPS-Automation\Escalation> dir ..\SharedData\JD4M_Rules*.xlsx
+
+
+    Directory: C:\Users\H2PR\OneDrive - PGE\Documents\Github Automation\NPS-Automation\NPS-Automation\NPS-Automation\SharedData
+
+
+Mode                 LastWriteTime         Length Name                                                                                                                                                                                                                              
+----                 -------------         ------ ----                                                                                                                                                                                                                              
+-a---l         12/8/2026  10:59 AM          63255 JD4M_Rules.xlsx                                                                                                                                                                                                                   
+
+
+PS C:\Users\H2PR\OneDrive - PGE\Documents\Github Automation\NPS-Automation\NPS-Automation\NPS-Automation\Escalation> findstr /n "ONLY_SME     =" escalation_notify_demo.py
+5:  Scope file : SharedData/JD4M_Rules.xlsx  (HRV export Rules tab, IT SME = JD4M; APP-3395 / APP-3412)
+14:  Old names still work: SME = Notice, Lead = Escalation, Owner = Final.
+16:  Safety: DISABLE_ONLY = ["JD4M"] - no other account can ever reach MEA from this copy.
+26:  3. Groups what is left by owner set (same IT SME / Backup / Lead / ... = one email).
+75:DRY_RUN        = False  # True = no mail, no state change. Previews go to evidence/dry_run/
+76:TEST_MODE      = False  # True = every email goes to TEST_RECIPIENT only (real To/CC shown in a banner)
+77:TEST_RECIPIENT = "h2pr@pge.com"
+78:TEST_LIMIT     = 0   # max groups emailed per test run (0 = no cap)
+79:COMPRESSED     = False  # True = one stage per COMPRESS_DAYS from CAMPAIGN_START, ignore the
+80:COMPRESS_DAYS  = 1             #        day offsets. The leadership test: Swapnil ladder = ~4 days.
+81:FORCE_STAGE    = (sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else None)   # e.g. "30" = send that stage now regardless of dates (demo / evidence)
+82:TODAY_OVERRIDE = None   # e.g. "2026-10-12" to simulate a date. None = real today.
+85:CAMPAIGN_NAME  = "FER Firewall Rule Recertification (DEMO)"
+86:CAMPAIGN_START = "2026-11-01"   # a rule is answered if certified on/after this date
+87:DEADLINE       = "2026-12-01"  # stage days count back from here; disable list on/after it
+95:# Production = "megan"; the compressed test run = "swapnil".
+96:LADDER = "swapnil"
+97:LADDERS = {
+120:SCOPE_GLOB     = "JD4M_Rules*.xlsx"   # HRV export Rules tab, filtered on IT SME = JD4M   # in SharedData; every matching file is read, duplicates kept once
+121:COL_UID        = ["Rule UID", "UID", "rule_uid", "SecureTrack Rule ID"]   # first header found wins
+122:COL_DEVICE     = ["Device Name", "Device", "device"]
+123:COL_RULE       = ["Rule Name", "ID on Device", "rule_name"]
+124:COL_APP_ID     = ["Single APPID", "App-ID", "APP ID", "App ID", "Application ID"]
+127:DETAIL_COLS    = ["Rule ID", "Action", "Source", "Destination", "Services / Ports", "Application"]
+128:RECERT_CHOICES = "Recertify,Decertify"
+129:COL_LAST_HIT   = ["Last Hit", "last_hit"]
+130:ROLE_COLUMNS   = ["IT SME", "IT SME Backup", "IT Lead", "IT Lead Delegate",
+134:# Owners sit inside one text cell per side: "10.1.2.3 = {'APP-1234': {... 'IT SME': 'Last, First (ID)' ...}}"
+137:COL_AMPS_OWNERS     = {"source": "Source AMPS owners list", "destination": "Destination AMPS owners list"}
+138:OWNER_SIDES         = ["source", "destination"]   # TBD - both sides, or ["destination"] only
+139:SCOPE_OWNER_FILTER  = []        # e.g. ["S1KO"]: keep only apps where this CorpID holds any role;
+141:COL_DISABLED        = ["Disabled"]
+142:SKIP_DISABLED_RULES = True      # rules already disabled in Tufin are not chased
+147:RESPONSE_SOURCE   = "sheet"
+148:COL_CERT_DATE     = ["Certification Date", "Last Certification Date", "Recertification Date"]
+149:COL_DECISION      = ["Recertification", "Decision"]
+150:ANSWERED_VALUES   = []         # TBD - e.g. ["No Longer Needed"] once the RE check settles it
+156:AD_MODE        = "off"
+157:AD_SERVER      = "ldaps://TBD.utility.pge.com"
+158:AD_BASE_DN     = "DC=TBD,DC=pge,DC=com"
+159:AD_BIND_USER   = "TBD\\ticketAPI"      # domain\user
+160:AD_STATUS_FILE = "ad_status.csv"        # for AD_MODE = "file", in SharedData (optional "manager" column = CorpID)
+165:COPY_MANAGER   = False   # ΓöÇΓöÇ Disable list handoff to MEA (TBD - Gargi's format) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+166:SME_ROLES            = ["IT SME", "IT SME Backup"]   # AD-checked before each send
+167:DISABLE_ROLES        = ["IT SME"]   # only the primary SME is disabled. NEVER add leaders here
+168:DISABLE_LIST_COLUMNS = ["CorpID", "Name", "Role", "AD Status", "App IDs",
+170:DISABLE_LIST_TO      = []      # e.g. ["MEA-mailbox@pge.com"]; [] = file only, send it by hand
+174:#   so a designated test account can be used. [] = normal (everyone outstanding).
+175:DISABLE_ONLY         = ["JD4M"]   # DEMO safety lock - only Jacques Marcotte can reach MEA
+181:DISABLE_HANDOFF      = "command"
+182:DISABLE_COMMAND      = ([sys.executable, str(Path(__file__).resolve().parent / "mea_disable.py"),
+185:NPS_TEAM_TO          = []      # who gets the run summary / disable list notice
+188:DISABLED_NOTICE_TO       = ["S9CH", "N6B4", "M61W"]          # Swapnil, Nitin, Megan
+189:DISABLED_NOTICE_TO_ROLES = ["Client Owner", "IT Director"]   # app leadership from the rule owners
+190:DISABLED_NOTICE_CC_ROLES = ["IT SME", "IT SME Backup", "IT Lead"]
+193:ONLY_SME     = ["JD4M"]        # DEMO: only email groups where JD4M is the IT SME (other APP-3395/3412 owners are not emailed)
+194:EXCLUDE      = ["T1KY"]        # CorpIDs never emailed (T1KY = IT Senior Leader, kept off per demo feedback)
+195:CC_ALWAYS    = ["S9CH", "N6B4"]  # visible CC on every notice (Swapnil, Nitin)
+198:SENDER_EMAIL = "h2pr@pge.com"
+199:REPLY_TO     = "cybersecuritynetworkprotectionservices@pge.com"   # TBD - confirm the monitored DL; owner replies go here
+200:COPY_TO      = ["h2pr@pge.com"]   # Bcc on every LIVE notification (e.g. Nitin, the team DL)
+201:TEST_COPY_TO = ["cybersecuritynetworkprotectionservices@pge.com"]   # extra recipients of TEST emails besides TEST_RECIPIENT
+202:SMTP_HOST    = "mailhost"
+203:SMTP_PORT    = 25
+204:ALERT_TO     = ["h2pr@pge.com"]   # job-failure alerts
+205:SEND_DELAY   = 0.5                  # seconds between emails
+206:MAX_ROWS_IN_BODY = 25               # rules listed in the body; the attachment has them all
+208:RESPONSE_INSTRUCTIONS = (          # TBD - where owners recertify
+212:DISABLE_WARNING_TEXT = (
+216:POINT_OF_CONTACT = ("Network Protection Services - "
+217:                    "<a href='mailto:cybersecuritynetworkprotectionservices@pge.com'>"
+219:SIGNATURE = "Network Protection Services<br>Pacific Gas and Electric Company"
+222:SCRIPT_DIR = Path(__file__).resolve().parent
+223:SHARED_ROOT = SCRIPT_DIR.parent
+224:DATA_DIR = SHARED_ROOT / "SharedData"
+225:OUT = SCRIPT_DIR / "escalation_output_demo"
+226:EVIDENCE = OUT / "evidence"
+227:HEARTBEAT_DIR = SHARED_ROOT / "heartbeats"
+228:JOB_NAME = "escalation_notify_demo"
+229:CORPID_RE = re.compile(r"^(.*?)\s*\(([A-Za-z0-9]{3,8})\)\s*$")
+231:TODAY = date.fromisoformat(TODAY_OVERRIDE) if TODAY_OVERRIDE else date.today()
+232:STAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
+236:    print(f"{datetime.now():%H:%M:%S} {msg}", flush=True)
+247:    s = str(cell or "").strip()
+248:    if not s or s == "0":
+250:    m = CORPID_RE.match(s)
+253:    cid = m.group(2).upper()
+258:    low = [h.lower() for h in header]
+272:    s = str(v).strip()
+286:    if path.suffix.lower() == ".csv":
+287:        with open(path, newline="", encoding="utf-8-sig") as f:
+288:            rows = list(csv.reader(f))
+291:            wb = load_workbook(path, read_only=True, data_only=True)
+294:        rows = [list(r) for r in wb[wb.sheetnames[0]].iter_rows(values_only=True)]
+297:        header = [str(h).strip() if h is not None else "" for h in row]
+304:ROLE_ALIASES = {r.lower(): r for r in ROLE_COLUMNS}
+307:_AMPS_ENTRY = re.compile(r"\n(?=\s*[\w.:/-]+\s*=\s*\{)")
+308:_AMPS_APP = re.compile(r"""['"](APP-[A-Za-z0-9]+)['"]""")
+309:_AMPS_ROLE = re.compile(r"""(['"])([^'"]+?)\1\s*:\s*(?:'([^']*?\([A-Za-z0-9]{3,8}\))'|"([^"]*?\([A-Za-z0-9]{3,8}\))")""")
+314:    out = {}
+315:    s = str(cell or "").strip()
+319:        apps = _AMPS_APP.findall(chunk)
+322:        roles = out.setdefault(apps[0].upper(), {})
+324:            role = ROLE_ALIASES.get(key.strip().lower())
+326:                roles[role] = person(v1 or v2, role)
+335:    files = sorted(DATA_DIR.glob(SCOPE_GLOB))
+338:    rules, skipped_disabled = {}, 0
+340:        header, rows = read_rows(f)
+341:        c = {k: find_col(header, v) for k, v in {
+345:        roles_idx = {r: header.index(r) for r in ROLE_COLUMNS if r in header}
+346:        detail_idx = {d: header.index(d) for d in DETAIL_COLS if d in header}
+347:        amps_idx = {side: find_col(header, [col]) for side, col in COL_AMPS_OWNERS.items()
+349:        amps_idx = {k: v for k, v in amps_idx.items() if v is not None}
+350:        fmt = "amps" if amps_idx and not roles_idx else "roles"
+353:        if RESPONSE_SOURCE == "sheet" and c["cert"] is None:
+356:        added = 0
+358:            g = lambda k: (row[c[k]] if c[k] is not None and c[k] < len(row) else None)
+359:            uid = str(g("uid") or "").strip()
+360:            dev, name = str(g("device") or "").strip(), str(g("rule") or "").strip()
+361:            key = uid or f"{dev}|{name}"
+365:                skipped_disabled += 1
+367:            if fmt == "amps":
+368:                apps = {}
+371:                        merged = apps.setdefault(app, {})
+375:                ro = {r: person(row[i] if i < len(row) else None, r) for r, i in roles_idx.items()}
+376:                apps = {str(g("app") or "").strip(): ro}
+377:            rules[key] = {
+382:                "detail": {d: ("" if i >= len(row) or row[i] is None else str(row[i]))
+385:            added += 1
+387:            f"{', sides: ' + '/'.join(amps_idx) if fmt == 'amps' else ''})")
+396:    items, dropped = [], []
+397:    want = {c.upper() for c in SCOPE_OWNER_FILTER}
+399:        apps = {a: ro for a, ro in r["apps"].items() if any(ro.values())}
+401:            apps = {a: ro for a, ro in apps.items()
+406:        bysig = {}
+410:            bysig[group_key({"roles": {}})] = ({}, [])
+412:            it = dict(r)
+413:            it.update(roles=ro, app_id=", ".join(a for a in alist if a),
+414:                      key=f"{r['key']}|{sig}", rule_key=r["key"])
+422:    raise NotImplementedError("RESPONSE_SOURCE='tufin' is not wired yet - use 'sheet'")
+426:    if rule["cert_date"] and rule["cert_date"] >= start:
+437:        self.cache, self.conn, self.file, self.managers = {}, None, None, {}
+438:        if AD_MODE == "ldap":
+442:                raise SystemExit("AD_MODE='ldap' needs ldap3:  py -m pip install ldap3")
+443:            pwd = os.environ.get("TICKETAPI_PASSWORD")
+447:                pwd = getpass.getpass(f"AD password for {AD_BIND_USER}: ")
+448:            self.conn = ldap3.Connection(ldap3.Server(AD_SERVER, get_info=None),
+449:                                         user=AD_BIND_USER, password=pwd, auto_bind=True)
+450:        elif AD_MODE == "file":
+451:            p = DATA_DIR / AD_STATUS_FILE
+452:            with open(p, newline="", encoding="utf-8-sig") as f:
+453:                rows = [r for r in csv.DictReader(f) if r.get("corpid")]
+454:            self.file = {r["corpid"].strip().upper(): r["status"].strip().lower() for r in rows}
+455:            self.managers = {r["corpid"].strip().upper(): (r.get("manager") or "").strip().upper()
+461:        if AD_MODE == "ldap":
+462:            self.conn.search(AD_BASE_DN, f"(sAMAccountName={corpid})",
+463:                             attributes=["userAccountControl"])
+465:                s = "not_found"
+467:                uac = int(self.conn.entries[0].userAccountControl.value or 0)
+468:                s = "disabled" if uac & 2 else "active"
+469:        elif AD_MODE == "file":
+470:            s = self.file.get(corpid, "not_found")
+472:            s = "unchecked"
+473:        self.cache[corpid] = s
+481:        key = ("mgr", corpid)
+484:        mgr = None
+485:        if AD_MODE == "ldap":
+486:            self.conn.search(AD_BASE_DN, f"(sAMAccountName={corpid})", attributes=["manager"])
+487:            dn = self.conn.entries[0].manager.value if self.conn.entries else None
+490:                self.conn.search(dn, "(objectClass=*)", search_scope=BASE,
+491:                                 attributes=["sAMAccountName", "displayName"])
+493:                    e = self.conn.entries[0]
+494:                    cid = str(e.sAMAccountName.value).upper()
+495:                    mgr = {"corpid": cid, "name": str(e.displayName.value or cid),
+497:        elif AD_MODE == "file" and self.managers.get(corpid):
+498:            cid = self.managers[corpid]
+499:            mgr = {"corpid": cid, "name": cid, "email": f"{cid}@pge.com", "role": "Manager (AD)"}
+500:        self.cache[key] = mgr
+508:    parts = [f"{r}={(p or {}).get('corpid', '')}" for r, p in sorted(rule["roles"].items()) if p]
+513:    groups = {}
+515:        g = groups.setdefault(group_key(rule), {"rules": [], "roles": rule["roles"]})
+518:        g["app_ids"] = sorted({a for r in g["rules"] for a in r["app_id"].split(", ") if a})
+519:        g["smes"] = [g["roles"].get(r) for r in DISABLE_ROLES if g["roles"].get(r)]
+524:    if ONLY_SME:
+525:        want = {c.upper() for c in ONLY_SME}
+534:    """Index of the latest stage due today; len(stages) = disable stage; -1 = nothing yet."""
+536:        names = [s["name"] for s in stages]
+537:        alias = {"sme": "Notice", "lead": "Escalation", "owner": "Final"}
+538:        fs = alias.get(str(FORCE_STAGE).lower(), str(FORCE_STAGE))
+539:        fs = next((n for n in names if n.lower() == fs.lower()), fs)
+540:        if fs.lower() == "disable":
+545:    start, deadline = date.fromisoformat(CAMPAIGN_START), date.fromisoformat(DEADLINE)
+550:    if TODAY >= deadline:
+552:    due = -1
+554:        if TODAY >= deadline - timedelta(days=s["days_before"]):
+555:            due = i
+561:        return date.fromisoformat(CAMPAIGN_START) + timedelta(days=len(stages) * COMPRESS_DAYS)
+566:    cid = cid.strip().upper()
+572:    to, cc, notes = [], [], []
+574:        p = g["roles"].get(role)
+582:        lead = g["roles"].get("IT Lead") or g["roles"].get("IT Lead Delegate")
+587:        p = g["roles"].get(role)
+592:            m = ad.manager(p["corpid"])
+599:    excl = {c.upper() for c in EXCLUDE}
+607:    parts = p["name"].split(",")
+612:    s = (f"{stage.get('label', 'REMINDER')}: Firewall rule recertification - "
+613:         f"{n_rules} rule{'s' if n_rules != 1 else ''} outstanding")
+618:    rows = "".join(
+622:    more = (f"<p><em>Showing {MAX_ROWS_IN_BODY} of {len(g['rules'])} - the attachment lists all.</em></p>"
+624:    owners = "".join(f"<li>{escape(role)}: {escape(p['name'])} ({p['corpid']})</li>"
+626:    dl = deadline.strftime("%m/%d/%Y")
+627:    warn = (f"<p style='color:#a00'>{DISABLE_WARNING_TEXT.format(deadline=dl)}</p>"
+629:    test = ""
+632:        test = (f"<table width='100%' cellpadding='8' cellspacing='0' bgcolor='#FFF1DC' "
+633:                f"style='border:2px solid #CC6600;margin-bottom:12px'><tr><td "
+634:                f"style='font-family:Arial,sans-serif;font-size:13px;color:#333'>"
+639:    greet = ", ".join(first_name(p) for p in to) or "team"
+640:    return f"""<html><body style='font-family:Arial,sans-serif;color:#333;line-height:1.45'>
+648:<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:12px'>
+649:<tr style='background:#003366;color:#fff'><th>Device</th><th>Rule</th><th>App ID</th><th>Last Hit</th></tr>
+653:<p style='font-size:11px;color:#888'>Automated notice, stage {escape(stage['name'])}.</p>
+661:    details = [d for d in DETAIL_COLS if any(r.get("detail", {}).get(d) for r in rules)]
+662:    wb = Workbook()
+663:    ws = wb.active
+664:    ws.title = "Outstanding"
+665:    head = ["Device", "Rule Name", "Rule UID", "App ID", *details, "Last Hit", "Certification Date"]
+667:        head += ["Recertify?", "Recertification Date", "Comments"]
+670:        row = [r["device"], r["rule"], r["uid"], r["app_id"],
+675:        n = max(2, len(rules) + 1)
+676:        pick = get_column_letter(head.index("Recertify?") + 1)
+677:        date = get_column_letter(head.index("Recertification Date") + 1)
+678:        dv = DataValidation(type="list", formula1=f'"{RECERT_CHOICES}"', allow_blank=True)
+679:        dd = DataValidation(type="date", operator="greaterThan", formula1="DATE(2020,1,1)",
+680:                            allow_blank=True)
+684:            c.fill = PatternFill("solid", fgColor="FFF2CC")
+686:            c.number_format = "mm/dd/yyyy"
+687:        wide = {"Source": 45, "Destination": 45, "Services / Ports": 35, "Rule Name": 35,
+690:            ws.column_dimensions[get_column_letter(i)].width = wide.get(h, 16)
+691:        for row in ws.iter_rows(min_row=2):
+693:                c.alignment = Alignment(wrap_text=True, vertical="top")
+695:        c.font = Font(bold=True)
+696:    ws.freeze_panes = "C2"
+697:    buf = BytesIO()
+702:def make_msg(subject, html, to, cc, attachments=()):
+703:    msg = MIMEMultipart("mixed")
+704:    msg["Subject"], msg["From"] = subject, SENDER_EMAIL
+705:    msg["To"], msg["Cc"] = ", ".join(to), ", ".join(cc)
+707:        msg["Reply-To"] = REPLY_TO
+710:        part = MIMEApplication(data, Name=name)
+711:        part["Content-Disposition"] = f'attachment; filename="{name}"'
+718:        self.smtp = None
+724:            self.smtp = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=60)
+737:    d = EVIDENCE / ("dry_run" if DRY_RUN else ("test" if TEST_MODE else "live")) / TODAY.isoformat()
+738:    d.mkdir(parents=True, exist_ok=True)
+739:    p = d / f"{STAMP}_{re.sub(r'[^A-Za-z0-9_-]', '_', label)}.eml"
+744:EVIDENCE_COLS = ["timestamp", "run_date", "mode", "stage", "group", "to", "cc", "actual_rcpts",
+749:    p = OUT / "evidence_log.csv"
+750:    new = not p.exists()
+751:    with open(p, "a", newline="", encoding="utf-8") as f:
+752:        w = csv.DictWriter(f, EVIDENCE_COLS)
+759:    p = OUT / name
+760:    with open(p, "w", newline="", encoding="utf-8") as f:
+761:        w = csv.writer(f)
+769:def heartbeat(status, message=""):
+772:    HEARTBEAT_DIR.mkdir(parents=True, exist_ok=True)
+774:        "job": JOB_NAME, "status": status, "time": datetime.now().isoformat(timespec="seconds"),
+775:        "dry_run": DRY_RUN, "test_mode": TEST_MODE, "message": message[:2000]}, indent=2))
+783:        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=60) as s:
+784:            m = make_msg(subject, f"<pre>{escape(text)}</pre>", ALERT_TO, [])
+791:    """Pass the disable list to MEA. 'file' = nothing more to do; 'command' = run their tool."""
+792:    if DISABLE_HANDOFF == "file":
+794:    if DISABLE_HANDOFF != "command":
+796:    cmd = [str(a).replace("{file}", str(csv_path)) for a in DISABLE_COMMAND]
+801:    res = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+802:    out = EVIDENCE / ("test" if TEST_MODE else "live") / TODAY.isoformat()
+803:    out.mkdir(parents=True, exist_ok=True)
+806:    if res.returncode != 0:
+813:    live = "--live-disable" in sys.argv and not DRY_RUN
+814:    ids = {row[0] for row in disable_rows}
+815:    to = [by_id(c, "NPS") for c in DISABLED_NOTICE_TO]
+816:    cc = []
+822:                q = g["roles"].get(role)
+825:    excl = {c.upper() for c in EXCLUDE}
+826:    to = [x for x in to if x["corpid"] not in excl]
+827:    cc = [x for x in cc if x["corpid"] not in excl]
+828:    rows = "".join(f"<tr><td>{escape(r[1] or r[0])} ({r[0]})</td><td>{escape(r[2])}</td>"
+830:    banner = ("" if live else
+831:              "<table width='100%' cellpadding='8' cellspacing='0' bgcolor='#FFF1DC' "
+832:              "style='border:2px solid #CC6600;margin-bottom:12px'><tr><td style='font-family:Arial,"
+835:    verb = "has been disabled" if len(disable_rows) == 1 else "have been disabled"
+836:    html = f"""<html><body style='font-family:Arial,sans-serif;color:#333;line-height:1.45'>
+841:<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:12px'>
+842:<tr style='background:#003366;color:#fff'><th>Account</th><th>Role</th><th>App ID(s)</th><th>Outstanding Rules</th></tr>
+847:<p style='font-size:11px;color:#888'>Automated notice, disable stage. MEA handoff: {escape(handoff)}.</p>
+849:    subject = (("[TEST] " if TEST_MODE else "") + ("" if live else "[DRY RUN] ") +
+851:               f"{'s' if len(disable_rows) != 1 else ''}")
+852:    real_to, real_cc = [x["email"] for x in to], [x["email"] for x in cc]
+853:    rcpt_to, rcpt_cc = ([TEST_RECIPIENT], []) if TEST_MODE else (real_to, real_cc)
+854:    bcc = list(TEST_COPY_TO if TEST_MODE else COPY_TO)
+855:    msg = make_msg(subject, html, rcpt_to, rcpt_cc)
+856:    eml = save_evidence(msg, "disabled_notice")
+862:    OUT.mkdir(parents=True, exist_ok=True)
+863:    stages = LADDERS[LADDER]
+864:    mode = "DRY_RUN" if DRY_RUN else ("TEST" if TEST_MODE else "LIVE")
+865:    log(f"{CAMPAIGN_NAME} | ladder={LADDER} | {mode} | compressed={COMPRESSED} | today={TODAY}")
+868:    rules = load_scope()
+869:    if RESPONSE_SOURCE == "tufin":
+871:    start = date.fromisoformat(CAMPAIGN_START)
+872:    outstanding = [r for r in rules.values() if not is_answered(r, start)]
+875:    items, dropped = make_items(outstanding)
+883:    idx = due_stage_index(stages)
+884:    deadline = effective_deadline(stages)
+885:    stage_name = "none" if idx < 0 else ("disable" if idx >= len(stages) else stages[idx]["name"])
+888:    state = json.loads(state_path().read_text()) if state_path().exists() else {}
+889:    groups = build_groups(items)
+891:    groups = {k: g for k, g in groups.items() if passes_filters(g)}
+892:    ad = AD()
+902:    sent = skipped = failed = 0
+903:    no_sme, disable_rows = [], []
+904:    mailer = Mailer()
+906:        if 0 <= idx < len(stages):
+907:            stage = stages[idx]
+908:            for gk, g in sorted(groups.items(), key=lambda kv: -len(kv[1]["rules"])):
+909:                if TEST_MODE and TEST_LIMIT and sent >= TEST_LIMIT:
+911:                if FORCE_STAGE is None and all(state.get(r["key"], {}).get("idx", -1) >= idx
+913:                    skipped += 1
+915:                to, cc, notes = recipients(g, stage, ad)
+922:                subject = subject_for(stage, len(g["rules"]))
+923:                real_to, real_cc = [p["email"] for p in to], [p["email"] for p in cc]
+924:                rcpt_to, rcpt_cc = ([TEST_RECIPIENT], []) if TEST_MODE else (real_to, real_cc)
+925:                bcc = list(TEST_COPY_TO if TEST_MODE else COPY_TO)
+926:                msg = make_msg(subject, body_for(g, stage, to, cc, deadline, notes), rcpt_to, rcpt_cc,
+928:                eml = save_evidence(msg, f"{stage['name']}_{gk}")
+931:                    result = "dry_run" if DRY_RUN else "sent"
+932:                    sent += 1
+934:                        now = datetime.now().isoformat(timespec="seconds")
+936:                            state[r["key"]] = {"idx": idx, "stage": stage["name"], "time": now}
+938:                    result, failed = f"FAILED: {e}", failed + 1
+940:                evidence_row({"timestamp": datetime.now().isoformat(timespec="seconds"),
+947:                    state_path().write_text(json.dumps(state, indent=1))
+949:        elif idx >= len(stages) and state.get("__disable_list__") and FORCE_STAGE is None:
+951:                f"Set FORCE_STAGE = 'disable' to regenerate.")
+952:        elif idx >= len(stages):
+953:            last = {r["key"]: state.get(r["key"], {}).get("time", "") for g in groups.values() for r in g["rules"]}
+954:            seen = set()
+957:                    st = ad.status(p["corpid"])
+965:                only = {c.strip().upper() for c in DISABLE_ONLY}
+966:                disable_rows = [row for row in disable_rows if row[0] in only]
+972:                p = write_csv(f"disable_list_{TODAY:%Y%m%d}.csv", DISABLE_LIST_COLUMNS, disable_rows)
+974:                to = DISABLE_LIST_TO + NPS_TEAM_TO
+976:                    rcpt = [TEST_RECIPIENT] + list(TEST_COPY_TO) if TEST_MODE else to
+977:                    msg = make_msg(("[TEST] " if TEST_MODE else "") +
+984:                handoff = mea_handoff(p)
+988:                    state["__disable_list__"] = f"{p.name} at {datetime.now():%Y-%m-%d %H:%M}"
+989:                    state_path().write_text(json.dumps(state, indent=1))
+998:    summary = (f"stage={stage_name} in_scope={len(rules)} outstanding={len(outstanding)} "
+999:               f"groups={len(groups)} sent={sent} already_had_stage={skipped} failed={failed} "
+1000:               f"no_active_sme={len(no_sme)} disable_list={len(disable_rows)}")
+1009:        summary = run()
+1016:        tb = traceback.format_exc()
+1023:if __name__ == "__main__":
