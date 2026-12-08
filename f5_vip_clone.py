@@ -53,7 +53,7 @@ STEP1_NAME = "Open request"
 # confirm them with --probe (and --probe --ticket) before the first live run.
 CLONE_FIELD = "Clone Server Access Information"
 CLONE_TYPE = "clone_server_policy_request"
-REASON_FIELD = ("Reason for Change - In case a parent ticket number exists, write it here. "
+REASON_FIELD = ("Reason for Change - In case a parent ticket number exists, write it here.  "   # two spaces, exactly as in Tufin
                 "In other case write the reason for change.")
 REASON_TYPE = "text_area"
 CHARGE_FIELD = "Charge Code / Order Number"
@@ -207,16 +207,39 @@ def check_rules(s, env, pairs):
     A 0 can still miss an IP that only sits inside a subnet/range object - review before
     relying on ONLY_WITH_RULES."""
     url = f"https://{HOSTS[env]}/securetrack/api/rule_search"
+    cache_file = OUTPUT_DIR / f"rule_check_cache_{env}.json"   # resume: saved after every IP
+    cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
+    done = sum(1 for p in pairs if isinstance(cache.get(p["old_ip"]), dict))
+    print(f"  {done} IPs already counted (cache), {len(pairs) - done} to check")
+    errors_in_row = 0
     for p in pairs:
+        if isinstance(cache.get(p["old_ip"]), dict):
+            p.update(cache[p["old_ip"]])
+            continue
+        if errors_in_row >= 5:
+            p["rule_count"], p["rule_devices"] = "not checked", "stopped after 5 errors in a row"
+            continue
         try:
             r = s.get(url, params={"search_text": p["old_ip"]}, timeout=120)
+            if r.status_code in (401, 403):   # stop: retrying would only risk locking the account
+                sys.exit(f"rule check: HTTP {r.status_code} from SecureTrack as this user - "
+                         "account has no SecureTrack REST access here. Nothing else was tried.")
             r.raise_for_status()
             devs = as_list((r.json().get("device_list") or {}).get("device"))
             p["rule_count"] = sum(int(d.get("rule_count") or 0) for d in devs)
             p["rule_devices"] = sum(1 for d in devs if int(d.get("rule_count") or 0) > 0)
+            cache[p["old_ip"]] = {"rule_count": p["rule_count"], "rule_devices": p["rule_devices"]}
+            cache_file.write_text(json.dumps(cache, indent=1))
+            errors_in_row = 0
         except Exception as e:  # noqa: BLE001 - record and keep going, read-only
             p["rule_count"], p["rule_devices"] = "error", str(e)[:120]
+            errors_in_row += 1
         print(f"  {p['old_ip']:<16} rules={p['rule_count']}")
+        if errors_in_row == 5:
+            print("  5 errors in a row - Tufin looks down. Stopping; rerun later to resume.")
+    have = [p for p in pairs if isinstance(p.get("rule_count"), int)]
+    print(f"Counted {len(have)}/{len(pairs)}: {sum(1 for p in have if p['rule_count'] > 0)} "
+          f"with rules, {sum(1 for p in have if p['rule_count'] == 0)} with none")
 
 
 def probe(s, env, ticket_id):
@@ -240,7 +263,9 @@ def probe(s, env, ticket_id):
     r = s.get(f"{base}/workflows", params={"name": WORKFLOW_NAME}, timeout=60)
     print(r.status_code)
     r.raise_for_status()
-    wf = r.json().get("workflow", r.json())
+    d = r.json()      # this workflow type comes back as {"clone_server_policy_workflow": {...}}
+    wf = next((v for k, v in d.items() if k.endswith("workflow")), d)
+    print(f"active: {wf.get('is_active')}  {wf.get('invalidity_reason') or ''}")
     print(f"workflow id: {wf.get('id')}  name: {wf.get('name')}")
     for st in as_list((wf.get("steps") or {}).get("step")):
         print(f"step: {st.get('name')}")
