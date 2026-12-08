@@ -1,1 +1,11 @@
-This permits the GoAnywhere MFT gateway servers v01ftpwin230 and v01ftpwin231 to reach cloudcompstusstghwsm2.blob.core.windows.net, to support an SFTP connection being built for the Cloud Comp project. Three items to resolve before implementation. The rule is being added to the A: Artifactory | E: Development ruleset, which does not correspond to the GoAnywhere source, the blob storage destination or the CallidusCloud Commissions application named on the request, so please confirm the correct ruleset. The additional information states that a different storage endpoint is reachable and that the new one may be blocked, which is a hypothesis rather than confirmed evidence; since both endpoints would be treated the same by label-based policy, please confirm whether an unmanaged workload exists in Illumio for the new storage account, and attach the denied flow, as the failure may equally be the storage account firewall or SFTP not being enabled on it, neither of which a policy change would resolve. Finally, please record what the GoAnywhere service object resolves to, confirm it is TCP 22 for Azure Blob SFTP, and confirm whether this traffic reaches the storage account over a private endpoint or the public endpoint, as Internet Facing Application is marked Yes.
+Hi Rick,
+
+Quick update on Illumio. Illumio enabled Rule Hit Count on our PCE, and since their report requires an Organization Owner account, we created an Owner service account for FireMon and updated the Illumio PCE management station with the new key today. Retrieval normalizes fine, but usage now fails with this error:
+
+"'int' object has no attribute 'decode'. Last updated on 12/8/26 at 8:39:32 PM"
+
+Usage data shows 0 logged connections. We're on FMOS 2026.2.6 with the SaaS PCE (us-scp41). Is this a known issue with the Illumio device pack, and is there an update or fix we should apply? Happy to send logs or get on a call.
+
+Thanks,
+Hardik Patel
+Network Security - Security Control Management
