@@ -1,8 +1,1 @@
-Hi Daniel, sure. The first two tests were:
-
-1. Connecting to SecureChange lab and reading the Clone Server and Network Object Access Request workflow. The fields the script fills in (clone IPs, reason, charge code) match the workflow, so the ticket format is right.
-2. A dry run on your FX Core non-prod sheet. All 1,140 old-to-new IP pairs passed validation (no bad IPs, duplicates or conflicts), and the script built a ticket for each one without submitting anything.
-
-I also started a read-only check of which old IPs actually appear in firewall rules. Before the lab went down, most came back with 0 rules and some with 1, which lines up with Tony's 10-15% estimate. I'll rerun it when the lab is stable so we only open tickets where there's access to clone.
-
-Next is one real test ticket in the lab, then the prod run. No tickets have been created yet.
+py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx --check-rules
