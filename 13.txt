@@ -1,6 +1,1 @@
-Hi Dri,
-
-Thanks for the update and the breakdown on the support levels. We'll review internally and get back to you on next steps for the Silver Peak onboarding.
-
-Hardik Patel
-Network Security - Security Control Management
+This permits V01DBSWIN031 to reach prodsqldbbakups.file.core.windows.net on TCP 445, so that SQL database backups can be written to Azure file storage, resolving the current production backup failures. SMB on 445 is the supported protocol for Azure Files and the rule is scoped to a single source, destination and port, so the shape of the request is appropriate. Three items to confirm. Internet Facing Application is marked Yes on this request, so please confirm whether this traffic reaches the storage account over a private endpoint within the VNet or over the public endpoint, as SMB egress to a public endpoint carrying full production database backups is a materially different exposure and should be stated explicitly if that is the path. Please also confirm that Secure transfer required is enabled on the storage account, so that SMB 3.x encryption is enforced in transit rather than assumed. Finally, please correct the destination labelling, which reads A: Azure Blob while the endpoint is an Azure Files share rather than Blob storage.
