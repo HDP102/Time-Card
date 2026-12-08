@@ -3,7 +3,8 @@ app_rule_details.py - rule-level detail for one or more App IDs, for owners to r
 
 For each rule of the App ID(s): device, rule name, Tufin rule ID and UID, action, source,
 destination, services/ports (objects expanded to IPs and ports where Tufin has them), last
-certification, owners, and a "Recertify?" dropdown column (Recertify / Decertify) plus Comments.
+certification, owners, a "Recertify?" dropdown (Recertify / Decertify), a blank
+"Recertification Date" column (filled in by NPS once the rule is recertified in Tufin), and Comments.
 
   Which rules : the latest HRV export (HRV_Owner_Recert_Status.xlsx, "Rules" tab: Rule ID,
                 Device, App ID). No 20-minute Tufin pull.
@@ -216,7 +217,7 @@ class ST:
 def write_xlsx(path, rows):
     headers = ["App ID", "Device", "Rule Name", "Rule ID", "Rule UID", "Action", "Source",
                "Destination", "Services / Ports", "Application", "Disabled", "Last Certified",
-               *OWNER_COLS, "Recertify?", "Comments", "Lookup"]
+               *OWNER_COLS, "Recertify?", "Recertification Date", "Comments", "Lookup"]
     wb = Workbook()
     ws = wb.active
     ws.title = "Rules to recertify"
@@ -231,8 +232,14 @@ def write_xlsx(path, rows):
     dv = DataValidation(type="list", formula1=f'"{CHOICES}"', allow_blank=True)
     ws.add_data_validation(dv)
     dv.add(f"{col}2:{col}{max(2, len(rows) + 1)}")
-    for c in ws[col][1:]:
+    dcol = get_column_letter(headers.index("Recertification Date") + 1)
+    dd = DataValidation(type="date", operator="greaterThan", formula1="DATE(2020,1,1)", allow_blank=True)
+    ws.add_data_validation(dd)
+    dd.add(f"{dcol}2:{dcol}{max(2, len(rows) + 1)}")
+    for c in list(ws[col][1:]) + list(ws[dcol][1:]):
         c.fill = PatternFill("solid", fgColor="FFF2CC")
+    for c in ws[dcol][1:]:
+        c.number_format = "mm/dd/yyyy"
     widths = {"Source": 45, "Destination": 45, "Services / Ports": 35, "Rule Name": 35,
               "Rule UID": 38, "Comments": 30}
     for i, h in enumerate(headers, 1):
@@ -294,7 +301,7 @@ def main():
         last = r["last_cert"]
         out.append([r["app"], r["device"], r["rule"], r["rule_id"], str(uid).strip("{}"), action,
                     "\n".join(src), "\n".join(dst), "\n".join(svc), "\n".join(a for a in apps if a),
-                    r["disabled"], last, *[r["owners"][c] for c in OWNER_COLS], "", "", how])
+                    r["disabled"], last, *[r["owners"][c] for c in OWNER_COLS], "", None, "", how])
     name = f"{'_'.join(a.app)}_Rules_for_Recert_{datetime.now():%Y%m%d}.xlsx"
     write_xlsx(name, out)
     print(f"\n{len(out)} rules -> {name}" + (f"  ({missing} not found - see the Lookup column)" if missing else ""))
