@@ -101,6 +101,7 @@ class ST:
         self.s.verify = VERIFY_TLS
         self.s.headers["Accept"] = "application/json"
         self.net_cache, self.svc_cache = {}, {}
+        self.rule_cache, self.rule_err = {}, {}
 
     def get(self, path, **params):
         r = self.s.get(f"{BASE}{path}", params=params or None, timeout=TIMEOUT)
@@ -114,19 +115,37 @@ class ST:
         return {d.get("name"): str(d.get("id")) for d in as_list(r.json().get("devices", {}).get("device"))}
 
     def rule(self, dev_id, rule_id, rule_name):
-        r = self.get(f"/devices/{dev_id}/rules/{rule_id}")
-        if r.ok:
-            j = r.json()
-            rule = as_list((j.get("rules") or {}).get("rule")) or as_list(j.get("rule"))
-            if rule:
-                return rule[0], "by id"
-        # fallback: search the device by rule name, take the exact match
-        r = self.get(f"/rule_search/{dev_id}", search_text=rule_name)
-        if r.ok:
-            for ru in as_list((r.json().get("rules") or {}).get("rule")):
-                if rule_name in (ru.get("name"), ru.get("rule_number"), ru.get("display_name")):
+        """The HRV 'Rule ID' is Tufin's GraphQL id, not the REST id, so match on rule name
+        against the device's rule list (read once per device, then cached)."""
+        if dev_id not in self.rule_cache:
+            rules, start, count = [], 0, 2000
+            while True:
+                r = self.get(f"/devices/{dev_id}/rules", start=start, count=count)
+                if not r.ok:
+                    self.rule_cache[dev_id] = None
+                    self.rule_err[dev_id] = f"device rule list HTTP {r.status_code}: {r.text[:150]}"
+                    break
+                blk = r.json().get("rules") or {}
+                got = as_list(blk.get("rule"))
+                rules += got
+                total = int(blk.get("total") or blk.get("count") or len(rules))
+                start += len(got)
+                if not got or start >= total:
+                    break
+            if dev_id not in self.rule_cache:
+                self.rule_cache[dev_id] = rules
+        rules = self.rule_cache[dev_id]
+        if rules is None:
+            return None, self.rule_err[dev_id]
+        want = rule_name.strip()
+        for key in ("name", "display_name", "rule_number"):
+            for ru in rules:
+                if str(ru.get(key) or "").strip() == want:
                     return ru, "by name"
-        return None, f"not found (HTTP {r.status_code})"
+        for ru in rules:
+            if str(ru.get("name") or "").strip().lower() == want.lower():
+                return ru, "by name (case)"
+        return None, f"name not found on device ({len(rules)} rules checked)"
 
     def _objects(self, kind, dev_id, ids):
         cache = self.net_cache if kind == "network_objects" else self.svc_cache
