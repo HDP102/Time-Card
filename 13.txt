@@ -1,11 +1,1 @@
-Hi Rick,
-
-Quick update on Illumio. Illumio enabled Rule Hit Count on our PCE, and since their report requires an Organization Owner account, we created an Owner service account for FireMon and updated the Illumio PCE management station with the new key today. Retrieval normalizes fine, but usage now fails with this error:
-
-"'int' object has no attribute 'decode'. Last updated on 12/8/26 at 8:39:32 PM"
-
-Usage data shows 0 logged connections. We're on FMOS 2026.2.6 with the SaaS PCE (us-scp41). Is this a known issue with the Illumio device pack, and is there an update or fix we should apply? Happy to send logs or get on a call.
-
-Thanks,
-Hardik Patel
-Network Security - Security Control Management
+This adds an extra-scope rule in the A: DBA Services (PCE_Local) | E: QA ruleset permitting V50DBSWIN709, labelled R: SQL Database, A: GOAnywhere, E: QA, to reach C1DBD536 under R: DBA Maintenance/Monitoring on TCP 1433, as part of bringing the Azure VM to build standard. The rule covers a single source and destination on one port within QA, which is appropriately scoped for a DBA maintenance and monitoring path. Two notes for the record. Please expand the business justification to state what the connection supports, as bringing the VM to standard does not describe the access being granted and will not be meaningful at recertification. Please also confirm the associated application, which is listed as SQL Server PROD while the ruleset and both label sets are scoped to QA.
