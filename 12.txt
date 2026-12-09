@@ -1,1 +1,14 @@
-py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx --check-rules
+Hi Victor, welcome back. Quick update on the F5 VIP clone script:
+
+Done (lab):
+- ticketAPI connects to SecureChange lab, and the Clone Server and Network Object Access Request workflow (ID 2847) fields match what the script sends.
+- Dry run on Daniel's FX Core non-prod sheet: all 1,140 old-to-new IP pairs validated, 0 problems, nothing submitted.
+- Read-only rule check of which old IPs appear in rules: [X of 1,140 have rules / still running, the lab went down twice].
+
+What I need from you:
+1. Workflow 2847 in lab showed inactive ("some step has no participants"). Can you assign participants and activate it?
+2. Add ticketAPI as a step-1 requester on that workflow in lab and prod, and confirm the prod copy is active.
+3. OK to create one test ticket in lab, then one in prod, before the full run?
+4. Should I open tickets for all 1,140 pairs, or only the IPs that actually have rules? The second keeps empty tickets out of the queue.
+
+Timing: Tony needs these submitted before go-live, and I'm out from Dec 15, so I'd like to run prod by Friday. Who should watch the tickets while I'm out?
