@@ -1,1 +1,3 @@
-py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --only-with-rules
+Hi Daniel and Tony, the rule check is done in prod. Of the 1,140 VIP IPs, 276 have firewall rules and 863 have none (plus 172.24.58.74, already on test ticket 141976). Per your call, I'll open clone tickets only for the 276.
+
+The attached file lists every IP with its app ID, VIP name and rule count. Can you take a quick look at the ones with 0 rules and flag any VIP you know needs firewall access through to it? Those would get a ticket too. If I don't hear back by [day/time], I'll start the 276 in batches of 20.
