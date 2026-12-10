@@ -1,17 +1,12 @@
-Hi all, quick update on the F5 VIP clone script. The first test ticket is in prod (clip attached).
+Order for prod
 
-Ticket 141976, Clone Server and Network Object Access Request:
-- Clones access from 172.24.58.74 (APP-121, D-121-customercaredev-80-VIP) to the new IP 172.24.216.30
-- Reason for change and charge code 70055709 filled in automatically
-- Now at Design Access, auto-assigned to the General Assistance group
+Count rules in prod (read-only, about an hour, resumes if interrupted):
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --only-with-rules
 
-Lab: I tried lab first, but the Clone Server workflow (ID 2847) in lab is inactive because one of its steps has no participants assigned, so SecureChange won't accept tickets there. The script passed all of lab's field validation and was blocked only by that. Per Victor's go-ahead, I moved to one test ticket in prod. Victor, whenever you have time, the lab workflow needs participants assigned and to be activated.
+Count in prod, not the lab, since the tickets go to prod. The saved counts are separate for each environment, so lab counts aren't reused. This run creates no tickets. It ends with a line like Only with rules: N to ticket, M with no rules (skipped), ..., and that N is the number to tell Daniel.
 
-All 1,140 IP pairs on Daniel's FX Core non-prod sheet passed validation. Next, once this ticket looks good on the design side, we can run the rest in batches. Let me know if you'd like all of them or only the IPs that actually have firewall rules, to keep empty tickets out of the queue.
+Spot-check 2 or 3 of the IPs with 0 rules in SecureTrack. That confirms a 0 really means no rules, and not an IP that only sits inside a subnet or group object.
+Create the tickets in batches:
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --only-with-rules --live --limit 20
 
-
-
-
-
-
-Hi Nithin, quick heads-up: ticket 141976 (F5 VIP IP change - clone 172.24.58.74 to 172.24.216.30) is a test ticket from a script I'm building for the F5 team. They're moving their VIPs to new IPs, and the script opens Clone Server tickets so each new IP gets the same firewall access as the old one. Victor approved this one test in prod. Please don't work it yet. I'll let you know once it's confirmed whether it should be processed or cancelled.
+Repeat until everything is ticketed; each run picks up where the last one stopped.
