@@ -1,3 +1,1 @@
-Hi Daniel and Tony, the rule check is done in prod. Of the 1,140 VIP IPs, 276 have firewall rules and 863 have none (plus 172.24.58.74, already on test ticket 141976). Per your call, I'll open clone tickets only for the 276.
-
-The attached file lists every IP with its app ID, VIP name and rule count. Can you take a quick look at the ones with 0 rules and flag any VIP you know needs firewall access through to it? Those would get a ticket too. If I don't hear back by [day/time], I'll start the 276 in batches of 20.
+Not yet. Jacques only replied about the sensitivity labels; he hasn't sent back any recert decisions. Once he returns the sheet with Recertify? and Recertification Date filled in, I'll submit the recert ticket in Tufin for those rules and send you the evidence. Which label should the email and spreadsheet carry, Internal or Confidential? Once I know, I'll add it and resend so he can respond.
