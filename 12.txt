@@ -1,1 +1,1 @@
-py -c "import zipfile,re;x=zipfile.ZipFile('label_sample.xlsx').read('docProps/custom.xml').decode();print('\n'.join(f'{a} = {b}' for a,b in re.findall(r'name=\"(MSIP_Label_[^\"]+)\".*?<vt:lpwstr>([^<]*)',x)))"
+py -c "import zipfile,xml.etree.ElementTree as E;r=E.fromstring(zipfile.ZipFile('label_sample.xlsx').read('docProps/custom.xml'));[print(p.get('name'),'=',p[0].text) for p in r if 'MSIP' in p.get('name')]"
