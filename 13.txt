@@ -1,1 +1,8 @@
-This adds a second interface to the existing unmanaged workload ldapint.countrylan.net in Illumio, registering eth1 at 10.194.24.100 as an Azure load balancer address alongside the existing corporate interface eth0 at 10.17.128.166. Representing both addresses on a single workload is the correct approach where one service is reachable on two paths, and no new rules are being created. Two items to confirm before implementation. Although this is a workload definition change rather than a rule change, it is access-granting in effect, as every rule currently matching this workload will also apply to the new address; please therefore confirm that 10.194.24.100 is a load balancer frontend dedicated to this LDAP service and does not front other backend pools, since any additional service behind that address would inherit the directory service ruleset. Please also confirm that the existing rules matching this workload are scoped to LDAPS on TCP 636 rather than cleartext LDAP on 389, given this change extends directory access to an additional network path.
+Hey Rick,
+
+Yes, we're distributed. The app server is v50secapl019 and the data collector is V50SECAPL008 (10.192.24.52). I'll send you a mkdiagpkg from the collector shortly.
+
+On the VENs, yes. Illumio enabled it on both. Rule hit count is enabled for all workloads in the firewall settings and provisioned (policy version 3407), and the Rule Hit Count report template is enabled on the PCE. One note: Illumio said only VENs on 23.2.30 or later report hit counts.
+
+Thanks,
+Hardik Patel
