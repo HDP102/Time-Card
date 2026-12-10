@@ -1,14 +1,30 @@
-Hi Victor, welcome back. Quick update on the F5 VIP clone script:
+Victor's "Please proceed. Do not wait for me" is your go-ahead. Here's the order from here, in the F5 folder, pressing Enter for ticketAPI at each login:
 
-Done (lab):
-- ticketAPI connects to SecureChange lab, and the Clone Server and Network Object Access Request workflow (ID 2847) fields match what the script sends.
-- Dry run on Daniel's FX Core non-prod sheet: all 1,140 old-to-new IP pairs validated, 0 problems, nothing submitted.
-- Read-only rule check of which old IPs appear in rules: [X of 1,140 have rules / still running, the lab went down twice].
+Lab
 
-What I need from you:
-1. Workflow 2847 in lab showed inactive ("some step has no participants"). Can you assign participants and activate it?
-2. Add ticketAPI as a step-1 requester on that workflow in lab and prod, and confirm the prod copy is active.
-3. OK to create one test ticket in lab, then one in prod, before the full run?
-4. Should I open tickets for all 1,140 pairs, or only the IPs that actually have rules? The second keeps empty tickets out of the queue.
+Check the workflow is active:
+py f5_vip_clone.py --env lab --probe
 
-Timing: Tony needs these submitted before go-live, and I'm out from Dec 15, so I'd like to run prod by Friday. Who should watch the tickets while I'm out?
+If it says active: False, the lab ticket will fail. In that case skip to the prod probe in step 4, since Victor said not to wait on him.
+
+Create one real ticket:
+py f5_vip_clone.py --env lab --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live --limit 1
+Open that ticket in lab SecureChange and check four things:
+the old and new IPs are in the clone field
+the reason and charge code are filled in
+it moved to Design Access
+it was assigned to the General-Assistance group
+
+Prod
+
+Check the prod workflow:
+py f5_vip_clone.py --env prod --probe
+
+You need active: True and the same three step-1 fields.
+
+Create one prod ticket and check it the same way:
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live --limit 1
+Run the full set. It skips the IP that already has a ticket:
+py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --live
+Check status:
+py f5_vip_clone.py --env prod --status
