@@ -1,12 +1,1 @@
-Order for prod
-
-Count rules in prod (read-only, about an hour, resumes if interrupted):
 py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --only-with-rules
-
-Count in prod, not the lab, since the tickets go to prod. The saved counts are separate for each environment, so lab counts aren't reused. This run creates no tickets. It ends with a line like Only with rules: N to ticket, M with no rules (skipped), ..., and that N is the number to tell Daniel.
-
-Spot-check 2 or 3 of the IPs with 0 rules in SecureTrack. That confirms a 0 really means no rules, and not an IP that only sits inside a subnet or group object.
-Create the tickets in batches:
-py f5_vip_clone.py --env prod --input FX-CORE-NON-PROD-IP-Addresses.xlsx --only-with-rules --live --limit 20
-
-Repeat until everything is ticketed; each run picks up where the last one stopped.
