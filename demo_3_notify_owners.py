@@ -9,6 +9,10 @@ Teams cards are off. Logs go to the demo folder, not the real notifications.csv.
     py demo_3_notify_owners.py              one sample owner
     py demo_3_notify_owners.py S1KO         a specific owner's email (CorpID)
     py demo_3_notify_owners.py --preview    no email at all, console only
+    py demo_3_notify_owners.py --file X.xlsx   use another sheet in SharedData
+
+Rule sheet: the script's EXCEL_PATH if that file exists, otherwise JD4M_Rules.xlsx
+(the APP-3412 / APP-3395 rule-detail sheet).
 
 Output: the email in your inbox; log in Demo\\demo_output\\3_notify_owners\\
 """
@@ -20,7 +24,17 @@ d.banner("3. Notify rule owners (test email to you)")
 n = d.load("Notify", "notify_rule_owners")
 out = d.out_dir("3_notify_owners")
 
-who = [a.upper() for a in sys.argv[1:] if not a.startswith("-")]
+args = sys.argv[1:]
+sheet = args[args.index("--file") + 1] if "--file" in args else None
+if sheet:
+    args.remove("--file"); args.remove(sheet)
+elif not n.data_path(n.EXCEL_PATH).exists():
+    sheet = "JD4M_Rules.xlsx"
+if sheet:
+    n.EXCEL_PATH = sheet
+print(f"   Rule sheet: {n.data_path(n.EXCEL_PATH)}\n")
+
+who = [a.upper() for a in args if not a.startswith("-")]
 n.RUN_MODE = "notify"
 n.NOTIFY_EMAIL = True
 n.NOTIFY_TEAMS = False
