@@ -1,1 +1,1 @@
-py -c "import zipfile,xml.etree.ElementTree as E;r=E.fromstring(zipfile.ZipFile('label_sample.xlsx').read('docProps/custom.xml'));[print(p.get('name'),'=',p[0].text) for p in r if 'MSIP' in p.get('name')]"
+py -c "import zipfile;z=zipfile.ZipFile('label_sample.xlsx');print(z.namelist());[print(f, z.read(f).decode()) for f in z.namelist() if 'abel' in f]"
