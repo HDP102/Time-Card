@@ -19,7 +19,8 @@ Run order (lab first - the lab has real devices, so stay on dry run until ready)
         read-only (optional): counts SecureTrack rules per old IP; see ONLY_WITH_RULES
   5. py f5_vip_clone.py --env lab --input ... --live --limit 1
         one real ticket; check it in SecureChange
-  6. py f5_vip_clone.py --env prod --input ... --live
+  6. py f5_vip_clone.py --env prod --input ... --only-with-rules           (dry run: what would be ticketed)
+     py f5_vip_clone.py --env prod --input ... --only-with-rules --live --limit 20
   7. py f5_vip_clone.py --env prod --status
         status of every ticket this script created (Phase 2 only starts on Resolved ones)
 
@@ -318,6 +319,8 @@ def main():
     ap.add_argument("--ticket", help="with --probe: dump this existing ticket")
     ap.add_argument("--check-rules", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--only-with-rules", action="store_true",
+                    help="run the rule check (cached) and ticket only old IPs found in rules")
     ap.add_argument("--live", action="store_true", help="actually create tickets")
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
@@ -343,6 +346,9 @@ def main():
     todo = [p for p in pairs if p["old_ip"] not in state]
     print(f"{len(pairs) - len(todo)} already ticketed (state file), {len(todo)} to go")
 
+    only_with_rules = ONLY_WITH_RULES or a.only_with_rules
+    if only_with_rules:
+        a.check_rules = True          # counts come from the cache when already checked
     need_session = a.check_rules or a.live
     s, user = session(a.env) if need_session else (None, None)
 
@@ -350,13 +356,15 @@ def main():
         print("Rule check (read-only):")
         check_rules(s, a.env, todo)
         write_csv(OUTPUT_DIR / f"rule_check_{a.env}_{stamp}.csv", todo)
-        if not a.live:
+        if not a.live and not only_with_rules:
             return
-    if ONLY_WITH_RULES:
-        if not a.check_rules:
-            sys.exit("ONLY_WITH_RULES=True needs --check-rules in the same run")
+    if only_with_rules:
+        unknown = [p for p in todo if not isinstance(p.get("rule_count"), int)]
+        zero = [p for p in todo if p.get("rule_count") == 0]
         todo = [p for p in todo if isinstance(p.get("rule_count"), int) and p["rule_count"] > 0]
-        print(f"ONLY_WITH_RULES: {len(todo)} pairs have rules")
+        print(f"Only with rules: {len(todo)} to ticket, {len(zero)} with no rules (skipped), "
+              f"{len(unknown)} not checked/error (skipped - rerun to finish the check)")
+        write_csv(OUTPUT_DIR / f"skipped_no_rules_{a.env}_{stamp}.csv", zero + unknown)
     if a.limit:
         todo = todo[:a.limit]
 
