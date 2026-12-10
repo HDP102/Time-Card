@@ -178,7 +178,7 @@ def validate(rows):
 # ----------------------------------------------------------------------------- phase 1
 def ticket_body(p, requester):
     who = " ".join(x for x in (p["app_id"], p["vip_name"]) if x)
-    comment = f"F5 VIP {who}: {p['old_ip']} -> {p['new_ip']}".strip()
+    comment = f"F5 VIP {who}: {p['old_ip']} to {p['new_ip']}".strip()
     fields = [
         {"@xsi.type": CLONE_TYPE, "name": CLONE_FIELD,
          "from_server": {"@type": "IP", "ip_address": p["old_ip"], "netmask": "255.255.255.255"},
@@ -191,7 +191,9 @@ def ticket_body(p, requester):
         fields.append({"@xsi.type": CHARGE_TYPE, "name": CHARGE_FIELD, "selection": CHARGE_CODE})
     else:
         fields.append({"@xsi.type": CHARGE_TYPE, "name": CHARGE_FIELD, "text": CHARGE_CODE})
-    t = {"subject": f"{SUBJECT_PREFIX} {p['old_ip']} -> {p['new_ip']} {who}".strip()[:250],
+    subject = f"{SUBJECT_PREFIX} {p['old_ip']} to {p['new_ip']} {who}"
+    subject = re.sub(r"[^A-Za-z0-9 +\-_#@.:/=!^(),]", "", subject)   # SecureChange subject charset
+    t = {"subject": re.sub(r"\s+", " ", subject).strip()[:250],
          "priority": PRIORITY,
          "workflow": {"name": WORKFLOW_NAME},
          "steps": {"step": [{"name": STEP1_NAME,
