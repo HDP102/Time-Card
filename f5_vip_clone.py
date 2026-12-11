@@ -47,7 +47,7 @@ HOSTS = {
     "lab": "keeppgelabsecure.utility.pge.com",
     "prod": "keeppgesecure.utility.pge.com",
 }
-WORKFLOW_NAME = "Clone Server and Network Object Access Request"
+WORKFLOW_NAME = "CLONE SERVER IP ACCESS FOR F5 TEAM"   # Victor's copy: Design step auto-runs Designer
 STEP1_NAME = "Open request"
 
 # Step-1 field names exactly as shown in the workflow editor. Types are the Tufin defaults;
@@ -59,17 +59,20 @@ REASON_FIELD = ("Reason for Change - In case a parent ticket number exists, writ
 REASON_TYPE = "text_area"
 CHARGE_FIELD = "Charge Code / Order Number"
 CHARGE_TYPE = "text_field"           # if --probe shows drop_down_list, change this
-CHARGE_CODE = "70055709"             # number Victor sent in Teams on 12/4 - CONFIRM it is the charge code
+# Fill these three from Daniel/Tony before any --live run (the script refuses while blank).
+PROJECT_NAME = "App Delivery Controller Segregation"   # from Daniel 12/11
+CRQ_NUMBER = ""                      # e.g. CRQ000000123456
+CHARGE_CODE = "70056403"             # from Daniel 12/11
 
-REASON_TEXT = ("F5 VIP IP migration (FX core non-prod): clone firewall access from the "
-               "current VIP IP to its new VIP IP. Requested by the F5 team.")
+REASON_TEXT = ("This is for the F5 project named {project} and {crq}: clone firewall access "
+               "from the current VIP IP to its new VIP IP. Requested by the F5 team.")
 SUBJECT_PREFIX = "F5 VIP IP change - clone"
 PRIORITY = "Normal"
 REQUESTER = None                     # None = the account you log in with
 DEFAULT_USER = "ticketAPI"           # press Enter at the login prompt to use this
 
 ONLY_WITH_RULES = False              # True = create tickets only for old IPs that --check-rules found in rules
-SLEEP_BETWEEN_POSTS = 1.0
+SLEEP_BETWEEN_POSTS = 180          # seconds between tickets - Victor: let Designer/Panorama finish each one
 VERIFY_TLS = True                    # uses the Windows cert store via truststore; set False only if that fails
 OUTPUT_DIR = Path("f5_output")
 
@@ -186,7 +189,7 @@ def ticket_body(p, requester):
          "to_servers": {"server": [{"@type": "IP", "ip_address": p["new_ip"],
                                     "netmask": "255.255.255.255"}]},
          "comment": comment},
-        {"@xsi.type": REASON_TYPE, "name": REASON_FIELD, "text": f"{REASON_TEXT} {comment}"},
+        {"@xsi.type": REASON_TYPE, "name": REASON_FIELD, "text": REASON_TEXT.format(project=PROJECT_NAME or "XXXX", crq=CRQ_NUMBER or "CRQ-TBD") + " " + comment},
     ]
     if CHARGE_TYPE == "drop_down_list":
         fields.append({"@xsi.type": CHARGE_TYPE, "name": CHARGE_FIELD, "selection": CHARGE_CODE})
@@ -333,6 +336,10 @@ def main():
 
     if not a.input:
         sys.exit("--input <mapping .xlsx/.csv> required")
+    missing = [n for n, v in (("PROJECT_NAME", PROJECT_NAME), ("CRQ_NUMBER", CRQ_NUMBER),
+                              ("CHARGE_CODE", CHARGE_CODE)) if not v.strip()]
+    if a.live and missing:
+        sys.exit(f"Fill in {', '.join(missing)} at the top of the script before a --live run.")
 
     # Phase 0
     rows = read_pairs(a.input)
@@ -394,7 +401,9 @@ def main():
             print(f"  [{i}/{len(todo)}] {p['old_ip']} FAILED {r.status_code}: {r.text[:300]}")
             if r.status_code in (401, 403):
                 sys.exit("auth/permission failure - is this account a step-1 requester on the workflow?")
-        time.sleep(SLEEP_BETWEEN_POSTS)
+        if a.live and i < len(todo):
+            print(f"      next ticket in {SLEEP_BETWEEN_POSTS:.0f}s")
+            time.sleep(SLEEP_BETWEEN_POSTS)
     if not a.live:
         print(f"dry-run bodies -> {dry_dir}")
     write_csv(OUTPUT_DIR / f"phase1_{a.env}_{mode.replace(' ', '_').lower()}_{stamp}.csv", results)
