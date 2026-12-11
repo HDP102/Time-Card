@@ -1,9 +1,74 @@
-This command searches every log from this week for the step 6 and 7 functions, which will catch the older tickets that did reach those steps:
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -5 | xargs grep -n -E "send_inEmail|Function: send_email|Successfully sent|unable to send|cannot send|Enter Service Now|ServiceNowList|executeServiceNow" | tail -40
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142003_pge_automation.log:225:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:59:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:36:INFO - Function: send_email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:37:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141853_pge_automation.log:352:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:320:INFO -  Enter Service Now...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:321:INFO - Function: executeServiceNowToSchedule
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:322:ERROR - cannot read file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141869.txt
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:324:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:394:INFO -  Enter Service Now...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:395:INFO - Function: executeServiceNowToSchedule
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:396:ERROR - cannot read file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141871.txt
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:398:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:355:INFO -  Enter Service Now...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:356:INFO - Function: executeServiceNowToSchedule
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:357:ERROR - cannot read file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141878.txt
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:359:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141882_pge_automation.log:269:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141927_pge_automation.log:273:ERROR - cannot send email. Please check in the function: notFoundAMPS.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141927_pge_automation.log:274:ERROR - EmailTemplates.py - notFoundAMPS:  script:  cannot send email. Please check for ticket ID # 141927
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141927_pge_automation.log:276:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141863_pge_automation.log:155:ERROR - ServiceNowAPI script:   cannot create file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141863.txt
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141863_pge_automation.log:314:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141987_pge_automation.log:238:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141968_pge_automation.log:274:ERROR - cannot send email. Please check in the function: mismatchedAMPS.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141968_pge_automation.log:275:ERROR - EmailTemplates.py - mismatchedAMPS:  script:  cannot send email. Please check for ticket ID # 141968
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141968_pge_automation.log:277:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141935_pge_automation.log:215:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141942_pge_automation.log:235:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141914_pge_automation.log:290:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141956_ChangeOwner_pge_automation.log:41:INFO - Function: send_email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141940_pge_automation.log:44:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141918_pge_automation.log:59:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141918_pge_automation.log:668:INFO - Function: send_email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141918_pge_automation.log:669:INFO - Error: unable to send email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141904_pge_automation.log:346:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141986_pge_automation.log:228:INFO - Function: send_email_attachedCSV
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141455_pge_automation.log:59:INFO - Successfully sent email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141455_pge_automation.log:1345:INFO - Function: send_email
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141455_pge_automation.log:1346:INFO - Error: unable to send email
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# diff Z_LastDesignValidationCheck.py LastDesignValidationCheck.py | tail -30
+>         #sys.exit(1)
+235c268
+<     global crash_flag
+---
+>     crash_flag = False
+284c317
+< if len(sys.argv) < 2:
+---
+> if len(sys.argv) != 2:
+287c320
+<     print("python LastDesignValidationCheck.py keeppgelabsecure.utility.pge.com <new ticket ID>")
+---
+>     print("python LastDesignValidationCheck.py <new ticket ID>")
+296a330,337
+> #new
+> directoryServNowPath = '/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/'
+>
+> #temp for testing from Eclipse IDE only below.
+> #directoryLogsPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\logs\\'
+> #directoryAMPSPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\AMPSList\\'
+> #readCSVdirectory = "C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\AMPS_CSV\\"
+> #directoryServNowPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\ServiceNowList\\'
+307,308d347
+<
+< crash_flag = False
+317a357,360
+>
+> #new
+> logging.info(" Enter Service Now... ")
+> executeServiceNowToSchedule(ticketID)
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
 
-find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -5 | xargs grep -n -E "send_inEmail|Function: send_email|Successfully sent|unable to send|cannot send|Enter Service Now|ServiceNowList|executeServiceNow" | tail -40
-
-And this shows the rest of the step 6 diff:
-
-diff Z_LastDesignValidationCheck.py LastDesignValidationCheck.py | tail -30
-
-If the first command returns nothing for steps 6 and 7, the scripts are probably crashing before they log anything. Their error output wouldn't be in these files; it would be in Tufin's trigger log. We'd check that next.
