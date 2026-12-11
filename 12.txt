@@ -1,74 +1,14 @@
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/AMPSList/ | head -10
-total 1304
--rw-r--r-- 1 root root   79 Dec 11 14:29 Ticket_142018.txt
--rw-r--r-- 1 root root   53 Dec 11 13:59 Ticket_142016.txt
--rw-r--r-- 1 root root  530 Dec 11 11:56 Ticket_142013.txt
--rw-r--r-- 1 root root  132 Dec 11 11:08 Ticket_142011.txt
--rw-r--r-- 1 root root  166 Dec 11 10:43 Ticket_142009.txt
--rw-r--r-- 1 root root    0 Dec 11 10:33 Ticket_142008.txt
--rw-r--r-- 1 root root   62 Dec 11 08:47 Ticket_142006.txt
--rw-r--r-- 1 root root  257 Dec 11 08:36 Ticket_142005.txt
--rw-r--r-- 1 root root  642 Dec 11 02:40 Ticket_142004.txt
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# find /opt/tufin/data/securechange/scripts -name "output-*_pge_automation.log" -mtime -5 | head
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141898_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-140340_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141823_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141900_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142002_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142003_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142006_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142004_pge_automation.log
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142008_pge_automation.log
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n -i -E "error|traceback|cannot|failed" <that log file> | tail -20
--bash: syntax error near unexpected token `|'
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# diff Z_ValidationClose.py ValidationClose.py | head -60
-6a7
-> Updated on Nov 13, 2026 - adding a new function of ServiceNow = executeServiceNowToWhichState
-26a28,30
-> #new
-> import ServiceNowAPIupdate
->
-139a144,174
-> # new
-> def executeServiceNowToWhichState(ticketID, whichState):
->
->     logging.info("Function: executeServiceNowToWhichState")
->
->     changeNumber=''
->     getSysID=''
->     outputMsg=''
->     # for reading changeNumber and getSysID
->     try:
->         f = open(directoryServNowPath+'Ticket_'+ticketID+'.txt', 'r')
->         outputMsg = f.read()
->         print(outputMsg)
->     except:
->         errMsg="cannot read file = "+directoryServNowPath+'Ticket_'+ticketID+'.txt'
->         logging.error(errMsg)
->         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
->         return
->
->     try:
->         changeNumber = outputMsg.split('\n')[0]
->         getSysID = outputMsg.split('\n')[1]
->         logging.info('changeNumber ='+changeNumber)
->         logging.info('getSysID = '+getSysID)
->         ServiceNowAPIupdate.execute_ServiceNow(readCSVdirectory, ticketID, whichState, changeNumber, getSysID)
->     except:
->         errMsg=" unable to execute ServiceNow for "+whichState+'for change number = '+changeNumber
->         logging.error(errMsg)
->         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
->
->
-237a273,274
-> #new
-> directoryServNowPath = '/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/'
-262a300,305
->
-> #new
-> logging.info(" Enter Service Now to implement... ")
-> executeServiceNowToWhichState(ticketID, 'implement')
-> logging.info(" Enter Service Now to review... ")
-> executeServiceNowToWhichState(ticketID, 'review')
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+Sorry about the last grep: <that log file> was a placeholder, not something to type. This one searches all of this week's ticket logs at once:
+
+grep -n -i -E "error|traceback|cannot|failed|send email" /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-1420*_pge_automation.log | tail -40
+
+And the same comparison for the step 6 script:
+
+diff Z_LastDesignValidationCheck.py LastDesignValidationCheck.py | head -80
+
+Send me both outputs. If the log shows a crash or traceback after "cannot read file … ServiceNowList", that confirms it.
+
+There are two ways to fix it, and Victor needs to decide between them:
+
+Put back the Z_ (old) versions until 12/18. Simplest; nothing new to test.
+Comment out the ServiceNow calls in the "2" versions until 12/18, and turn them back on along with ServiceNowAPI.py.
