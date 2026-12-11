@@ -1,1 +1,9 @@
-py -c "import zipfile;z=zipfile.ZipFile('label_sample.xlsx');print(z.namelist());[print(f, z.read(f).decode()) for f in z.namelist() if 'abel' in f]"
+cd /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/
+ls -lt | head -20
+grep -n -i -E "mail|smtp|amps|hostname" ValidationClose.py LastDesignValidationCheck.py
+
+
+
+
+
+tail -50 $T/logs/output-<ticket>_pge_automation.log
