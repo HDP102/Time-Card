@@ -1,3 +1,8 @@
-Hey Jonathan, quick update for this week. On Illumio, after talking it through with the team, I created an Owner level service account for FireMon (FireMon-RuleHitCount) so it can pull the Rule Hit Count report, and updated FireMon with the new key. That cleared the permission error, but FireMon's collector is now hitting a bug when it reads the data, so I've been working with Rick on it and sent him diagnostic packages from both the app server and the data collector. He's looking into it now. Dri also confirmed FireMon only supports Silver Peak at Level 2 for now, with usage on their roadmap for 2027, so that one is waiting on your call.
+Thanks Victor, and thanks to the Tufin REs. The script is updated for the new CLONE SERVER IP ACCESS FOR F5 TEAM workflow using your JSON, with project App Delivery Controller Segregation, charge code 70056403, and one ticket every 3 minutes. It will only create tickets for the 276 IPs that have firewall rules.
 
-Before I head out, [the production FireMon license is applied / I'm applying the production FireMon license today] so nothing lapses over the break. [Azure duplicate cleanup status.] I'm out starting the 15th and back January 6th. I'll pick up the Illumio fix with Rick and the remaining Azure cleanup when I'm back.
+A few things before I test:
+1. Can you confirm ticketAPI is a step-1 requester on the new workflow? Your curl test ran as VAMBAdmin.
+2. Who on the firewall team will do the commits, and how should I let them know when a batch is done?
+3. Daniel, I still need the CRQ number. I'm also holding until you hear back from Swapnil.
+
+Once those are cleared, I'll run 2-3 test tickets while step 2 holds, and then let Victor know so he can disable it. FYI, I'm out Dec 15 to Jan 6, so if testing can't happen before then, I'll pick it up when I'm back.
