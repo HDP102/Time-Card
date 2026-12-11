@@ -1,9 +1,24 @@
-cd /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/
-ls -lt | head -20
-grep -n -i -E "mail|smtp|amps|hostname" ValidationClose.py LastDesignValidationCheck.py
+What I think is happening
+The "2" scripts and the ServiceNow version of Hybrid_automation now include ServiceNow steps (the ServiceNowAPIupdate... calls). With ServiceNowAPI.py switched off, those steps fail. The scripts probably stop at that point, before they reach the email and the AMPS hostname lookup, and Tufin still reports success. The timing fits: it was switched off Friday 12/4, and the problems started Monday.
 
+That's a strong lead, not proven yet. These three commands will confirm or rule it out; all of them only read.
 
+1. Has the AMPS hostname list been written for any ticket since Monday?
 
+ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/AMPSList/ | head -10
 
+If the newest file is dated 12/4 or earlier, the lookup stopped running, and that's the blank hostname list.
 
-tail -50 $T/logs/output-<ticket>_pge_automation.log
+2. Find this week's ticket logs and search them for errors:
+
+find /opt/tufin/data/securechange/scripts -name "output-*_pge_automation.log" -mtime -5 | head
+
+Then, for one of the files it lists:
+
+grep -n -i -E "error|traceback|cannot|failed" <that log file> | tail -20
+
+3. What changed in the close script between the old and new versions:
+
+diff Z_ValidationClose.py ValidationClose.py | head -60
+
+Send me what these show. If they confirm it, the cleanest fix until 12/18 is probably to put the Z_ (old) versions back for both steps, and Z_Hybrid_automation.py too. That's a prod change, so it would be Victor's call.
