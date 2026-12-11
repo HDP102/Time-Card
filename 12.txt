@@ -1,14 +1,123 @@
-Sorry about the last grep: <that log file> was a placeholder, not something to type. This one searches all of this week's ticket logs at once:
-
-grep -n -i -E "error|traceback|cannot|failed|send email" /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-1420*_pge_automation.log | tail -40
-
-And the same comparison for the step 6 script:
-
-diff Z_LastDesignValidationCheck.py LastDesignValidationCheck.py | head -80
-
-Send me both outputs. If the log shows a crash or traceback after "cannot read file … ServiceNowList", that confirms it.
-
-There are two ways to fix it, and Victor needs to decide between them:
-
-Put back the Z_ (old) versions until 12/18. Simplest; nothing new to test.
-Comment out the ServiceNow calls in the "2" versions until 12/18, and turn them back on along with ServiceNowAPI.py.
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n -i -E "error|traceback|cannot|failed|send email" /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-1420*_pge_automation.log | tail -40
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:129:INFO - cannot resolve hostname:   10.90.240.108
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:133:INFO - cannot resolve hostname:   10.90.241.91
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:137:INFO - cannot resolve hostname:   10.90.240.172
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:139:INFO - Function: put_Failed_Test_Results
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:163:INFO - cannot resolve hostname:   10.90.240.172
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:166:INFO - cannot resolve hostname:   10.90.240.108
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:169:INFO - cannot resolve hostname:   10.90.241.91
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:180:INFO - Function: put_Failed_Test_Results
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:182:Failed:  AMPS =  unknown APP-ID - see the list below.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:256:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142011_pge_automation.log:265:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:56:ERROR - put_fieldsSecureAPP: failed - response status code = 400
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:57:ERROR - put_fieldsSecureAPP: error - text = ILLEGAL_ARGUMENT_ERROR</code><message>Field list must have at least one field.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:61:ERROR - b''
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:62:ERROR - result05 = b''
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:107:ERROR - b"/usr/bin/python3.6: can't open file '/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py': [Errno 2] No such file or directory\n"
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:108:ERROR - result1 = b''
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:194:INFO - Function: put_Failed_Test_Results
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:196:Failed:  AMPS =  unknown APP-ID - see the list below.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:277:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log:286:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:48:ERROR -
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:49:ERROR - result05 = b'put_redo SUCCESSFUL\n'
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:134:ERROR - b"/usr/bin/python3.6: can't open file '/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py': [Errno 2] No such file or directory\n"
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:135:ERROR - result1 = b''
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:203:INFO - Function: put_Failed_Test_Results
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:205:Failed:  AMPS =  unknown APP-ID - see the list below.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:277:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:385:INFO - function: updatePR: result error = [
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:387:    "error": [
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:391:          "reason": "Error Occurred",
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:400:INFO - function: updatePR: result error = [
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:402:    "error": [
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142016_pge_automation.log:406:          "reason": "Error Occurred",
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:84:ERROR - b"/usr/bin/python3.6: can't open file '/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py': [Errno 2] No such file or directory\n"
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:85:ERROR - result1 = b''
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:149:INFO - Function: put_Failed_Test_Results
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:151:Failed:  AMPS =  unknown APP-ID - see the list below.
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:223:INFO - send email...
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142018_pge_automation.log:234:INFO - send email...
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# diff Z_LastDesignValidationCheck.py LastDesignValidationCheck.py | head -80
+6a7
+> Updated on Nov 3, 2026 - adding ServiceNow to schedule after clicking Done in Lead Review approval.
+25,26c26,28
+< #import urllib3
+< #urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+---
+> #new
+> import ServiceNowAPIupdate
+>
+29c31,62
+< warnings.filterwarnings('ignore')
+---
+> warnings.filterwarnings('ignore')
+>
+> # new
+> def executeServiceNowToSchedule(ticketID):
+>
+>     logging.info("Function: executeServiceNowToSchedule")
+>
+>     changeNumber=''
+>     getSysID=''
+>     outputMsg=''
+>     # for reading changeNumber and getSysID
+>     try:
+>         f = open(directoryServNowPath+'Ticket_'+ticketID+'.txt', 'r')
+>         outputMsg = f.read()
+>         print(outputMsg)
+>     except:
+>         errMsg="cannot read file = "+directoryServNowPath+'Ticket_'+ticketID+'.txt'
+>         logging.error(errMsg)
+>         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
+>         return
+>
+>     try:
+>         changeNumber = outputMsg.split('\n')[0]
+>         getSysID = outputMsg.split('\n')[1]
+>         logging.info('changeNumber ='+changeNumber)
+>         logging.info('getSysID = '+getSysID)
+>         whichState = 'schedule'
+>         ServiceNowAPIupdate.execute_ServiceNow(readCSVdirectory, ticketID, whichState, changeNumber, getSysID)
+>     except:
+>         errMsg=" unable to execute ServiceNow for "+whichState+'for change number = '+changeNumber
+>         logging.error(errMsg)
+>         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
+47c80
+<     global crash_flag
+---
+>     crash_flag = False
+186c219
+<         sys.exit(1)
+---
+>         #sys.exit(1)
+235c268
+<     global crash_flag
+---
+>     crash_flag = False
+284c317
+< if len(sys.argv) < 2:
+---
+> if len(sys.argv) != 2:
+287c320
+<     print("python LastDesignValidationCheck.py keeppgelabsecure.utility.pge.com <new ticket ID>")
+---
+>     print("python LastDesignValidationCheck.py <new ticket ID>")
+296a330,337
+> #new
+> directoryServNowPath = '/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/'
+>
+> #temp for testing from Eclipse IDE only below.
+> #directoryLogsPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\logs\\'
+> #directoryAMPSPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\AMPSList\\'
+> #readCSVdirectory = "C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\AMPS_CSV\\"
+> #directoryServNowPath = 'C:\\Users\\l6m4\\OneDrive - PGE\\Desktop\\Desktop\\ServiceNowList\\'
+307,308d347
+<
+< crash_flag = False
+317a357,360
+>
+> #new
+> logging.info(" Enter Service Now... ")
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
