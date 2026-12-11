@@ -1,8 +1,95 @@
-Next two commands (both read-only):
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# sed -n '315,400p' /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log
+INFO - a list of passing arguments in LastDesignValidationCheck.py script except Tufin's userID and password:
+INFO - newTicketID = 141869
+INFO -
+INFO - ========== main: Last Design Validation Check ===============
+INFO - Function: TufinUtilities.collectInputs
+INFO -  Enter Service Now...
+INFO - Function: executeServiceNowToSchedule
+ERROR - cannot read file = /opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/Ticket_141869.txt
+INFO - Function: send_failed_email
+INFO - Successfully sent email
+INFO - Function: executeLastDesignValidationCheck
+INFO - Function: TufinUtilities.get_open_request
+INFO - ticket-id = 141869
+INFO - Internal
+INFO - AWS-Migration-Waves
+INFO - totalIPaddressList = 2
+INFO - length of AMPS list = 0
+INFO - Function: put_fields
+INFO -
+INFO - put_fieldsNoExit SUCCESSFUL
+INFO - put_fields status = 200
 
-What step 6 did after the ServiceNow error, for one ticket:
-sed -n '315,400p' /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log
-When step 7 last logged a requester email, in any log ever:
-grep -l "Function: send_inEmail" /opt/tufin/data/securechange/scripts/opt/PGE/logs/*.log | xargs ls -lt | head -5
+ ********** Enter ValidationClose **************
+a list of passing arguments:
+ticket_info_id = 141869
+ticket_info_display_name= PXHX
+ticket_info_login = PXHX
 
-If the newest file it lists is from 12/4 or earlier, step 7 stopped working when the scripts were swapped.
+executing the script: execute mulesoftAPI.py
+
+executing the script: ValidationClose.py
+
+INFO -
+INFO -  ********** Enter mulesoftAPI **************
+INFO - a list of passing arguments in mulesoftAPI.py script except Tufin's userID and password:
+INFO - newTicketID = 141869
+INFO -
+INFO - ========== main: mulesoftAPI ===============
+INFO - Function: TufinUtilities.collectInputs
+INFO - Function: TufinUtilities.get_open_request
+INFO - ticket-id = 141869
+INFO - Internal
+INFO - AWS-Migration-Waves
+INFO - ======== list of open request data: =============
+INFO - subjectName = Tufin #141869: SQMD AWS UDN to PROD
+INFO - requesterLANID = PXHX
+INFO - requesterID = 1290
+INFO - workflowName = Firewall Exception Request
+INFO - priority = Normal
+INFO - currentStage = In Progress
+INFO - prDescription = Validation & Close
+INFO - origCreateDate = 2026-12-03T15:48:11.270-08:00
+INFO - origUpdateDate = 2026-12-07T08:41:01.989-08:00
+INFO - origCloseDate =
+INFO - =========================================
+INFO - today executing time = 2026-12-07 08:41:04.896485
+INFO - date and time = 2026-12-07T08:41:04Z
+INFO - updateDate = 2026-12-07T08:41:04Z
+INFO - createDate with linux today hours later = 2026-12-08T08:41:04Z
+INFO - new changed day - 7 days later = 2026-12-14T08:41:04Z
+INFO - closeDate with a new changed date = 2026-12-14T08:41:04Z
+INFO - ticketCurrentStageID = 1418697
+INFO - =========================================
+INFO - return code = 500
+INFO - function: updatePR: result error = [
+  {
+    "error": [
+      [
+        {
+          "code": ,
+          "reason": "Error Occurred",
+          "id": "141869",
+          "message": "PR Id:141869 - Remedy messageNumber: 1441120 - Remedy Message:You do not have permission to move to the status of \"Completed\".-Make the actual start date later than the infrastructure submit date. Only latent changes can have actual start dates that come before the infrastructure change submit date."
+        }
+      ]
+    ]
+  }
+]
+INFO - return code = 500
+INFO - function: updatePR: result error = [
+  {
+    "error": [
+      [
+        {
+          "code": ,
+          "reason": "Error Occurred",
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -l "Function: send_inEmail" /opt/tufin/data/securechange/scripts/opt/PGE/logs/*.log | xargs ls -lt | head -5
+-rw-r--r-- 1 root root  54124 Dec  4 15:21 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141889_pge_automation.log
+-rw-r--r-- 1 root root  52930 Dec  4 15:21 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141888_pge_automation.log
+-rw-r--r-- 1 root root  23649 Dec  4 15:01 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141887_pge_automation.log
+-rw-r--r-- 1 root root  20775 Dec  4 14:55 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141828_pge_automation.log
+-rw-r--r-- 1 root root  17724 Dec  4 14:41 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141886_pge_automation.log
+xargs: ls: terminated by signal 13
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
