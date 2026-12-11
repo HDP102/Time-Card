@@ -1,24 +1,74 @@
-What I think is happening
-The "2" scripts and the ServiceNow version of Hybrid_automation now include ServiceNow steps (the ServiceNowAPIupdate... calls). With ServiceNowAPI.py switched off, those steps fail. The scripts probably stop at that point, before they reach the email and the AMPS hostname lookup, and Tufin still reports success. The timing fits: it was switched off Friday 12/4, and the problems started Monday.
-
-That's a strong lead, not proven yet. These three commands will confirm or rule it out; all of them only read.
-
-1. Has the AMPS hostname list been written for any ticket since Monday?
-
-ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/AMPSList/ | head -10
-
-If the newest file is dated 12/4 or earlier, the lookup stopped running, and that's the blank hostname list.
-
-2. Find this week's ticket logs and search them for errors:
-
-find /opt/tufin/data/securechange/scripts -name "output-*_pge_automation.log" -mtime -5 | head
-
-Then, for one of the files it lists:
-
-grep -n -i -E "error|traceback|cannot|failed" <that log file> | tail -20
-
-3. What changed in the close script between the old and new versions:
-
-diff Z_ValidationClose.py ValidationClose.py | head -60
-
-Send me what these show. If they confirm it, the cleanest fix until 12/18 is probably to put the Z_ (old) versions back for both steps, and Z_Hybrid_automation.py too. That's a prod change, so it would be Victor's call.
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/AMPSList/ | head -10
+total 1304
+-rw-r--r-- 1 root root   79 Dec 11 14:29 Ticket_142018.txt
+-rw-r--r-- 1 root root   53 Dec 11 13:59 Ticket_142016.txt
+-rw-r--r-- 1 root root  530 Dec 11 11:56 Ticket_142013.txt
+-rw-r--r-- 1 root root  132 Dec 11 11:08 Ticket_142011.txt
+-rw-r--r-- 1 root root  166 Dec 11 10:43 Ticket_142009.txt
+-rw-r--r-- 1 root root    0 Dec 11 10:33 Ticket_142008.txt
+-rw-r--r-- 1 root root   62 Dec 11 08:47 Ticket_142006.txt
+-rw-r--r-- 1 root root  257 Dec 11 08:36 Ticket_142005.txt
+-rw-r--r-- 1 root root  642 Dec 11 02:40 Ticket_142004.txt
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# find /opt/tufin/data/securechange/scripts -name "output-*_pge_automation.log" -mtime -5 | head
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141898_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-140340_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141823_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141900_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142002_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142003_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142006_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142013_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142004_pge_automation.log
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-142008_pge_automation.log
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# grep -n -i -E "error|traceback|cannot|failed" <that log file> | tail -20
+-bash: syntax error near unexpected token `|'
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# diff Z_ValidationClose.py ValidationClose.py | head -60
+6a7
+> Updated on Nov 13, 2026 - adding a new function of ServiceNow = executeServiceNowToWhichState
+26a28,30
+> #new
+> import ServiceNowAPIupdate
+>
+139a144,174
+> # new
+> def executeServiceNowToWhichState(ticketID, whichState):
+>
+>     logging.info("Function: executeServiceNowToWhichState")
+>
+>     changeNumber=''
+>     getSysID=''
+>     outputMsg=''
+>     # for reading changeNumber and getSysID
+>     try:
+>         f = open(directoryServNowPath+'Ticket_'+ticketID+'.txt', 'r')
+>         outputMsg = f.read()
+>         print(outputMsg)
+>     except:
+>         errMsg="cannot read file = "+directoryServNowPath+'Ticket_'+ticketID+'.txt'
+>         logging.error(errMsg)
+>         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
+>         return
+>
+>     try:
+>         changeNumber = outputMsg.split('\n')[0]
+>         getSysID = outputMsg.split('\n')[1]
+>         logging.info('changeNumber ='+changeNumber)
+>         logging.info('getSysID = '+getSysID)
+>         ServiceNowAPIupdate.execute_ServiceNow(readCSVdirectory, ticketID, whichState, changeNumber, getSysID)
+>     except:
+>         errMsg=" unable to execute ServiceNow for "+whichState+'for change number = '+changeNumber
+>         logging.error(errMsg)
+>         ServiceNowAPIupdate.send_failed_email(ticketID, errMsg)
+>
+>
+237a273,274
+> #new
+> directoryServNowPath = '/opt/tufin/data/securechange/scripts/opt/PGE/ServiceNowList/'
+262a300,305
+>
+> #new
+> logging.info(" Enter Service Now to implement... ")
+> executeServiceNowToWhichState(ticketID, 'implement')
+> logging.info(" Enter Service Now to review... ")
+> executeServiceNowToWhichState(ticketID, 'review')
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
