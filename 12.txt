@@ -1,2 +1,11 @@
-grep -n "sys.path\|import ServiceNowAPIupdate" /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py
-find /opt/tufin/data/securechange/scripts -name "ServiceNowAPIupdate*" -exec ls -l {} \;
+[root@tfntosfxioc001 tmp]# grep -n "sys.path\|import ServiceNowAPIupdate" /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py:19:sys.path.append('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries')
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py:29:import ServiceNowAPIupdate
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py:19:sys.path.append('/opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries')
+/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py:27:import ServiceNowAPIupdate
+find /opt/tufin/data/securechange/scripts -name "ServiceNowAPIupdate*" -exec ls -l {} \;[root@tfntosfxioc001 tmp]# find /opt/tufin/data/securechange/scripts -name "ServiceNowAPIupdate*" -exec ls -l {} \;
+-rw-r----- 1 root root 9899 Dec  4 14:40 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/__pycache__/ServiceNowAPIupdate.cpython-36.pyc
+-rwxr-xr-x 1 root root 14275 Dec  4 14:26 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/Libraries/ServiceNowAPIupdate.py.disabled_20261204_renable_20261218
+-rwxr-xr-x 1 root root 12294 Nov 20 11:29 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/ServiceNow/ServiceNowAPIupdate.py
+-rwxr-x--- 1 root root 14275 Dec  4 14:22 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/ServiceNowAPIupdate.py
+[root@tfntosfxioc001 tmp]#
