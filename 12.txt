@@ -1,8 +1,54 @@
-Two commands to finish this:
-
-The end of 141869's log, to see what ValidationClose did:
-tail -40 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log
-Hostname counts across all of this week's step 6 runs:
-find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -5 | xargs grep -H "length of AMPS list"
-
-If they're all 0, the AMPS lookup is broken. If only some are, it's the data for those tickets (AWS IPs and the like), not the script.
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# tail -40 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log
+INFO - date and time = 2026-12-07T08:41:04Z
+INFO - updateDate = 2026-12-07T08:41:04Z
+INFO - createDate with linux today hours later = 2026-12-08T08:41:04Z
+INFO - new changed day - 7 days later = 2026-12-14T08:41:04Z
+INFO - closeDate with a new changed date = 2026-12-14T08:41:04Z
+INFO - ticketCurrentStageID = 1418697
+INFO - =========================================
+INFO - return code = 500
+INFO - function: updatePR: result error = [
+  {
+    "error": [
+      [
+        {
+          "code": ,
+          "reason": "Error Occurred",
+          "id": "141869",
+          "message": "PR Id:141869 - Remedy messageNumber: 1441120 - Remedy Message:You do not have permission to move to the status of \"Completed\".-Make the actual start date later than the infrastructure submit date. Only latent changes can have actual start dates that come before the infrastructure change submit date."
+        }
+      ]
+    ]
+  }
+]
+INFO - return code = 500
+INFO - function: updatePR: result error = [
+  {
+    "error": [
+      [
+        {
+          "code": ,
+          "reason": "Error Occurred",
+          "id": "141869",
+          "message": "PR Id:141869 - Remedy messageNumber: 1441120 - Remedy Message:You do not have permission to move to the status of \"Completed\"."
+        }
+      ]
+    ]
+  }
+]
+INFO -
+INFO - ========== exit: mulesoftAPI ===============
+INFO -
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -5 | xargs grep -H "length of AMPS list"
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-140340_pge_automation.log:INFO - length of AMPS list = 1113
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141824_pge_automation.log:INFO - length of AMPS list = 787
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141840_pge_automation.log:INFO - length of AMPS list = 0
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141866_pge_automation.log:INFO - length of AMPS list = 259
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:INFO - length of AMPS list = 0
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:INFO - length of AMPS list = 783
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141872_pge_automation.log:INFO - length of AMPS list = 2067
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:INFO - length of AMPS list = 116
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141862_pge_automation.log:INFO - length of AMPS list = 0
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141863_pge_automation.log:INFO - length of AMPS list = 701
+/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141833_pge_automation.log:INFO - length of AMPS list = 539
+[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
