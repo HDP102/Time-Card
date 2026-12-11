@@ -1,9 +1,2 @@
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# cd /tmp && /usr/bin/python3.6 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py 999999999; echo EXIT=$?
-Traceback (most recent call last):
-  File "/opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py", line 29, in <module>
-    import ServiceNowAPIupdate
-ModuleNotFoundError: No module named 'ServiceNowAPIupdate'
-EXIT=1
-[root@tfntosfxioc001 tmp]# tail -20 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-999999999_pge_automation.log
-tail: cannot open '/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-999999999_pge_automation.log' for reading: No such file or directory
-[root@tfntosfxioc001 tmp]#
+grep -n "sys.path\|import ServiceNowAPIupdate" /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/LastDesignValidationCheck.py
+find /opt/tufin/data/securechange/scripts -name "ServiceNowAPIupdate*" -exec ls -l {} \;
