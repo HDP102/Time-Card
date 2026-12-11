@@ -169,6 +169,18 @@ EXCLUDE      = []              # CorpIDs never emailed
 # ── Mail ───────────────────────────────────────────────────────────────
 SENDER_EMAIL = "h2pr@pge.com"
 REPLY_TO     = "cybersecuritynetworkprotectionservices@pge.com"   # TBD - confirm the monitored DL; owner replies go here
+
+# ── Sensitivity label (Microsoft Purview) ───────────────────────────────────
+# "Confidential" - required on the email and spreadsheet (Jacques, 12/10).
+# IDs read from a workbook labelled by hand in Excel (docMetadata/LabelInfo.xml).
+# The .xlsx attachment gets the label inside the file; the email gets the msip_labels header.
+# Set SENSITIVITY_LABEL = None to send unlabelled.
+SENSITIVITY_LABEL = {
+    "id":           "c5dfce28-a393-415c-a886-b7f3e3fd647c",   # Confidential
+    "site":         "44ae661a-ece6-41aa-bc96-7c2c85a08941",   # PG&E tenant
+    "method":       "Privileged",
+    "content_bits": "3",
+}
 COPY_TO      = ["cybersecuritynetworkprotectionservices@pge.com"]   # Bcc on every LIVE notification (e.g. Nitin, the team DL)
 TEST_COPY_TO = ["cybersecuritynetworkprotectionservices@pge.com"]   # extra recipients of TEST emails besides TEST_RECIPIENT
 SMTP_HOST    = "mailhost"
@@ -656,14 +668,60 @@ def rules_xlsx(rules):
     return buf.getvalue()
 
 
+def label_xlsx(data):
+    """Add the sensitivity label to an .xlsx (same parts Excel writes when you pick it)."""
+    import zipfile
+    lab = SENSITIVITY_LABEL
+    if not lab:
+        return data
+    src = zipfile.ZipFile(BytesIO(data))
+    if "docMetadata/LabelInfo.xml" in src.namelist():
+        return data
+    info = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
+            '<clbl:labelList xmlns:clbl="http://schemas.microsoft.com/office/2020/mipLabelMetadata">'
+            f'<clbl:label id="{{{lab["id"]}}}" enabled="1" method="{lab["method"]}" '
+            f'siteId="{{{lab["site"]}}}" contentBits="{lab["content_bits"]}" removed="0" />'
+            '</clbl:labelList>')
+    out = BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for item in src.infolist():
+            body = src.read(item.filename)
+            if item.filename == "[Content_Types].xml":
+                body = body.decode("utf-8").replace("</Types>",
+                    '<Override PartName="/docMetadata/LabelInfo.xml" '
+                    'ContentType="application/vnd.ms-office.classificationlabels+xml"/></Types>'
+                    ).encode("utf-8")
+            elif item.filename == "_rels/.rels":
+                body = body.decode("utf-8").replace("</Relationships>",
+                    '<Relationship Id="rIdMipLabel" Type="http://schemas.microsoft.com/office/2020/02/'
+                    'relationships/classificationlabels" Target="docMetadata/LabelInfo.xml"/>'
+                    '</Relationships>').encode("utf-8")
+            dst.writestr(item, body)
+        dst.writestr("docMetadata/LabelInfo.xml", info)
+    return out.getvalue()
+
+
+def label_header():
+    """msip_labels email header for SENSITIVITY_LABEL."""
+    lab = SENSITIVITY_LABEL
+    p = f"MSIP_Label_{lab['id']}_"
+    when = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (f"{p}Enabled=true; {p}SetDate={when}; {p}Method={lab['method']}; "
+            f"{p}SiteId={lab['site']}; {p}ContentBits={lab['content_bits']};")
+
+
 def make_msg(subject, html, to, cc, attachments=()):
     msg = MIMEMultipart("mixed")
     msg["Subject"], msg["From"] = subject, SENDER_EMAIL
     msg["To"], msg["Cc"] = ", ".join(to), ", ".join(cc)
     if REPLY_TO:
         msg["Reply-To"] = REPLY_TO
+    if SENSITIVITY_LABEL:
+        msg["msip_labels"] = label_header()
     msg.attach(MIMEText(html, "html"))
     for name, data in attachments:
+        if SENSITIVITY_LABEL and name.lower().endswith(".xlsx"):
+            data = label_xlsx(data)
         part = MIMEApplication(data, Name=name)
         part["Content-Disposition"] = f'attachment; filename="{name}"'
         msg.attach(part)
