@@ -1,54 +1,22 @@
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# tail -40 /opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log
-INFO - date and time = 2026-12-07T08:41:04Z
-INFO - updateDate = 2026-12-07T08:41:04Z
-INFO - createDate with linux today hours later = 2026-12-08T08:41:04Z
-INFO - new changed day - 7 days later = 2026-12-14T08:41:04Z
-INFO - closeDate with a new changed date = 2026-12-14T08:41:04Z
-INFO - ticketCurrentStageID = 1418697
-INFO - =========================================
-INFO - return code = 500
-INFO - function: updatePR: result error = [
-  {
-    "error": [
-      [
-        {
-          "code": ,
-          "reason": "Error Occurred",
-          "id": "141869",
-          "message": "PR Id:141869 - Remedy messageNumber: 1441120 - Remedy Message:You do not have permission to move to the status of \"Completed\".-Make the actual start date later than the infrastructure submit date. Only latent changes can have actual start dates that come before the infrastructure change submit date."
-        }
-      ]
-    ]
-  }
-]
-INFO - return code = 500
-INFO - function: updatePR: result error = [
-  {
-    "error": [
-      [
-        {
-          "code": ,
-          "reason": "Error Occurred",
-          "id": "141869",
-          "message": "PR Id:141869 - Remedy messageNumber: 1441120 - Remedy Message:You do not have permission to move to the status of \"Completed\"."
-        }
-      ]
-    ]
-  }
-]
-INFO -
-INFO - ========== exit: mulesoftAPI ===============
-INFO -
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]# find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -5 | xargs grep -H "length of AMPS list"
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-140340_pge_automation.log:INFO - length of AMPS list = 1113
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141824_pge_automation.log:INFO - length of AMPS list = 787
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141840_pge_automation.log:INFO - length of AMPS list = 0
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141866_pge_automation.log:INFO - length of AMPS list = 259
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141869_pge_automation.log:INFO - length of AMPS list = 0
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141871_pge_automation.log:INFO - length of AMPS list = 783
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141872_pge_automation.log:INFO - length of AMPS list = 2067
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141878_pge_automation.log:INFO - length of AMPS list = 116
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141862_pge_automation.log:INFO - length of AMPS list = 0
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141863_pge_automation.log:INFO - length of AMPS list = 701
-/opt/tufin/data/securechange/scripts/opt/PGE/logs/output-141833_pge_automation.log:INFO - length of AMPS list = 539
-[root@tfntosfxioc001 SecureAPP_DNS_AMPS_Tenable]#
+Issue 2 is mostly cleared up. Issue 1 has a new lead.
+
+Issue 2 (hostname list): the lookup works. 8 of the 11 step 6 runs this week found hostnames (between 116 and 2,067 characters each). Only 3 were empty: 141840, 141862 and 141869. So the list is only blank when the lookup finds no hostnames, as with 141869's AWS IPs. That doesn't match "blank on every request." Ask Nithin for one or two ticket numbers where it's blank, and we'll compare them against this list.
+
+Issue 1 (no completion email): ValidationClose wrote nothing to the log. The log ends at "exit: mulesoftAPI". Before that, mulesoftAPI failed twice with the Remedy error "You do not have permission to move to the status of Completed."
+
+That suggests two possibilities:
+
+(a) The launcher stops when mulesoftAPI fails, so ValidationClose never runs. In that case Remedy changed something this week, and the 12/4 swap isn't the cause.
+(b) ValidationClose runs but crashes before writing anything. Then it's the new script.
+
+Three read-only commands to tell them apart:
+
+Does ticket 141869 have any other log file (for example, a separate one for ValidationClose)?
+ls -lt /opt/tufin/data/securechange/scripts/opt/PGE/logs/ | grep 141869
+What the step 7 launcher actually does (it's short):
+ls -l /opt/trigger-service/ | grep -i valid
+head -60 /opt/trigger-service/ValidationClose*
+How many tickets hit the Remedy error this week, and when it started:
+find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-*_pge_automation.log" -mtime -10 | xargs grep -l "permission to move to the status" | xargs ls -lt
+
+If that Remedy error starts on 12/7, around Monday, and the launcher only runs ValidationClose after mulesoftAPI succeeds, then the cause is on the Remedy side, not our swap.
