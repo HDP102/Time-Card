@@ -1,1 +1,11 @@
-This adds Adobe AEM Cloud to the SIPA Application Segment in ZPA so that traffic from Country to Adobe egresses from a consistent source IP, which Adobe requires in order to allowlist us for package manager and workflow operations. The business need is clear and the destination is a named, sanctioned SaaS platform. Please consider narrowing the entry before implementation: the example URLs provided reference a single tenant instance, author-p149220-e1620763.adobeaemcloud.com, whereas the requested wildcard of *.adobeaemcloud.com covers the entire multi-tenant namespace and would apply source IP anchoring to any customer instance on that platform, not only ours. Scoping to the specific author and publish hostnames for our tenant achieves the same allowlisting result with a smaller footprint. Please also confirm whether any additional AEM hostnames are expected beyond those listed, so the segment can be sized correctly up front, and note the compressed timeline, with non-production targeted for 12/15 and production for 12/17, so coordination with the requester on validation after Adobe enforces the change is tracked.
+Thanks Leonard! I'd leave Hybrid_automation.py as is. With ServiceNowAPI.py renamed, it just logs "can't open file" and carries on (the AMPS lists have been fine all week), and no CHG gets created. Fewer things to undo on 12/18.
+
+Two quick things on the fix:
+
+A quick check that step 7 starts now. Run it with a fake ticket ID; it should log normally instead of throwing the import error:
+cd /tmp && /usr/bin/python3.6 /opt/tufin/data/securechange/scripts/opt/PGE/scripts/SecureAPP_DNS_AMPS_Tenable/ValidationClose.py 999999999
+The tickets stuck at step 7 since 12/4 (no completion email) are listed by:
+grep -l "Enter ValidationClose" $(find /opt/tufin/data/securechange/scripts/opt/PGE/logs -name "output-1*_pge_automation.log" -newermt "2026-12-04 16:00")
+Rerunning ValidationClose.py for each should send the emails.
+
+For 12/18: rename ServiceNowAPI.py and Libraries/ServiceNowAPIupdate.py back, and copy the "2" versions back over LastDesignValidationCheck.py and ValidationClose.py.
