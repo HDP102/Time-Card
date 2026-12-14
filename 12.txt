@@ -1,3 +1,21 @@
-Hey Swapnil, quick update on the FER issue Nithin raised. I found the cause: since the ServiceNow integration was disabled on 12/4, the step 7 script (ValidationClose) crashes on startup because one of the files it needs was renamed with the disable. So requesters haven't been getting their completion emails since Monday. The hostname list is working; it's only blank when AMPS has no hostnames for the IPs.
+Hi Leonard, welcome back. Here's what happened while you were out:
 
-The fix is small, and I can do it today if needed. Otherwise Victor suggested waiting until Monday so Leonard can fix it in the morning. Can this wait until Monday? After the fix, we'll resend the completion emails for the requests that got stuck.
+Cutover (12/3–12/4, under your CRQ)
+
+Mahesh set up a new template, "Tufin - Standard Change - 2". It fills in the required fields, the prod CI and the assignment group. Mahesh also fixed the 403 (a missing read permission).
+ServiceNowAPI.py: short_description and description are commented out, since the template makes them read-only, and active is removed from the template query.
+ServiceNowAPIupdate.py: assignment_group is commented out, Review now sets assigned_to to the NPS Design Validation assignee's LAN ID, and Cancel now sends a reason.
+Your "2" versions of LastDesignValidationCheck and ValidationClose are swapped into prod; the old ones are saved as Z_. Backups of every edited file are on the server.
+Lab passed end to end (CHG0064110) and prod worked on 141888. Mahesh is cancelling CHG0030043, which got stuck before the swap.
+
+Issue since 12/7
+
+Later on 12/4, the integration was disabled until 12/18 by renaming ServiceNowAPI.py and Libraries/ServiceNowAPIupdate.py.
+ValidationClose imports that library, so step 7 crashes on startup ("No module named ServiceNowAPIupdate"). Requesters haven't gotten completion emails since. Tufin still shows success because the script runs in the background.
+Step 6 still works, possibly through one of the stray copies of the library. The blank hostname list only happens when AMPS has no match for the IPs.
+
+Today
+
+Fix step 7. Restoring the Z_ versions until 12/18 is probably simplest.
+Rerun step 7 for the stuck tickets. I have the list.
+Decide whether the 01:40 close/cancel cron should be off until 12/18.
