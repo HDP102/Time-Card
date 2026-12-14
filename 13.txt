@@ -1,8 +1,1 @@
-Thanks Victor, and thanks to the Tufin REs. The script is updated for the new CLONE SERVER IP ACCESS FOR F5 TEAM workflow using your JSON, with project App Delivery Controller Segregation, charge code 70056403, and one ticket every 3 minutes. It will only create tickets for the 276 IPs that have firewall rules.
-
-A few things before I test:
-1. Can you confirm ticketAPI is a step-1 requester on the new workflow? Your curl test ran as VAMBAdmin.
-2. Who on the firewall team will do the commits, and how should I let them know when a batch is done?
-3. Daniel, I still need the CRQ number. I'm also holding until you hear back from Swapnil.
-
-Once those are cleared, I'll run 2-3 test tickets while step 2 holds, and then let Victor know so he can disable it. FYI, I'm out Dec 15 to Jan 6, so if testing can't happen before then, I'll pick it up when I'm back.
+This adds an extra-scope rule in the A: Shared Database (PCE_Local) | E: Development ruleset permitting v01apprhl577, v01apprhl562, v50apprhl536, v50apprhl531, c1app577, c1app589 and c1app590 to reach V50DBSWIN525 on TCP 1433, mirroring the access those servers currently have to V01DBSWIN525. The sources are enumerated individually and the service is limited to a single port within a non-production environment, so the change is appropriately scoped and documented rather than requesting a blanket copy of the existing server's access. Two items for the record. Please confirm the source list was verified against the observed traffic to V01DBSWIN525 rather than compiled from recollection, as an incomplete list will result in a further request and an over-inclusive one grants access beyond what is required. Please also confirm whether V01DBSWIN525 is being decommissioned and, if so, raise removal of the corresponding rules once cutover is complete, so that both sets of access do not persist indefinitely.
