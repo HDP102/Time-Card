@@ -1,13 +1,27 @@
-Subject: Azure management stations showing duplicate devices with different rules
+Tufin → ServiceNow: status as of 12/15 (I'm out until 1/6)
 
-Hi Dri,
+Current prod state (integration OFF until 12/18):
 
-We're seeing an issue with our Azure onboarding in FireMon. Giuseff and I previously removed the duplicate Azure onboarding, and the child devices repopulated under the subscription-level management stations. Since then, the devices are showing up across the management stations with different rules, which is making the rule data confusing and hard to trust.
+ServiceNowAPI.py and Libraries/ServiceNowAPIupdate.py are renamed .disabled_20261204_renable_20261218.
+On 12/14, Leonard restored the Z_ (non-ServiceNow) versions of ValidationClose.py and LastDesignValidationCheck.py. This fixes step 7 (no completion emails since 12/4).
+Hybrid_automation.py still has the ServiceNow call, but with ServiceNowAPI.py renamed it only logs an error and carries on. No change request is created.
+[Cron 01:40 close/cancel: on / off. Fill in from the check.]
 
-We'd like guidance on the right way to clean this up so each device shows once with the correct rules, without losing the Azure Firewall hit count data we have working on the Shared Services station.
+What changed for the cutover (12/3–12/4):
 
-I'm out of the office starting today through January 6, so I've copied Nithin, who can work with your team on this in the meantime. Could you or the right engineer set up time with him?
+New ServiceNow template "Tufin - Standard Change - 2" (Mahesh).
+ServiceNowAPI.py: short_description and description commented out, and active removed from the template query.
+ServiceNowAPIupdate.py: assignment_group commented out, Review sets assigned_to to the LAN ID, and Cancel sends a reason.
+Backups of every edited file are on the server.
 
-Thanks,
-Hardik Patel
-Network Security - Security Control Management
+On 12/18 (go-live):
+
+Rename both files back.
+Copy ValidationClose2.py and LastDesignValidationCheck2.py back over the live files.
+Turn the cron on, if it was turned off.
+Run one test FER through to Closed.
+
+Still open:
+
+Rerun step 7 for the FERs stuck since 12/4, so their requesters get the completion email.
+Mahesh to cancel CHG0030043.
