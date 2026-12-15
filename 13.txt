@@ -1,1 +1,13 @@
-I think it reads the file fresh each time. The trigger just runs python3.6 on the .py in SecureAPP_DNS_AMPS_Tenable when the step fires. For example, ticket 141869 was opened 12/3, before the swap, but on 12/7 its step 6 ran the new "2" code (the log shows "Enter Service Now… executeServiceNowToSchedule"). Workflow config changes only hit new tickets, but script changes apply right away. So your Z_ restore should fix tickets already in flight, and we can rerun step 7 for the stuck ones.
+Subject: Azure management stations showing duplicate devices with different rules
+
+Hi Dri,
+
+We're seeing an issue with our Azure onboarding in FireMon. Giuseff and I previously removed the duplicate Azure onboarding, and the child devices repopulated under the subscription-level management stations. Since then, the devices are showing up across the management stations with different rules, which is making the rule data confusing and hard to trust.
+
+We'd like guidance on the right way to clean this up so each device shows once with the correct rules, without losing the Azure Firewall hit count data we have working on the Shared Services station.
+
+I'm out of the office starting today through January 6, so I've copied Nithin, who can work with your team on this in the meantime. Could you or the right engineer set up time with him?
+
+Thanks,
+Hardik Patel
+Network Security - Security Control Management
