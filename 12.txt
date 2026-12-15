@@ -1,1 +1,6 @@
-Hi Andrew, the code is in GitHub: https://github.com/pgetech/NPS-Automation (branch Firewall_HRV). No formal pentest was done. They're internal automation scripts that run with existing service accounts, and no passwords or keys are stored in the repo. If closeout needs a security review or code scan, let me know what's required and I'll set it up with Rey when I'm back on Jan 6.
+Everything I changed is on the servers, not GitHub. On prod, the edited files are the renamed ones:
+
+SecureAPP_DNS_AMPS_Tenable/ServiceNowAPI.py.disabled_20261204_renable_20261218: short_description and description commented out (read-only in the new template), and active removed from the template query. Originals: ServiceNowAPI.py.bak_20261203 / .bak_20261203_fields.
+Libraries/ServiceNowAPIupdate.py.disabled_20261204_renable_20261218: assignment_group commented out, new get_step_assignee() sets assigned_to for Review (NPS Design Validation assignee's LAN ID), and Cancel sends a reason.
+
+Lab has the same edits. Please keep them renamed until 12/18.
